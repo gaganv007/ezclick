@@ -8,7 +8,7 @@ class Prefs(context: Context) {
 
     /** Language the phone speaks in: hi, te, kn, ta or en. */
     var language: String
-        get() = sp.getString("language", "hi") ?: "hi"
+        get() = sp.getString("language", "te") ?: "te"
         set(v) = sp.edit().putString("language", v).apply()
 
     /** Which person in the contact list is chosen right now. */
