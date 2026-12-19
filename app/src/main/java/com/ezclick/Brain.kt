@@ -49,7 +49,7 @@ object Brain {
         if (initialized) return
         app = context.applicationContext
         prefs = Prefs(app)
-        speaker = Speaker(app, prefs.speechRate)
+        speaker = Speaker(app, prefs.language, prefs.speechRate)
         volume = VolumeKeeper(app)
         CallMonitor.addListener(::onCallStateChanged)
         initialized = true
@@ -59,9 +59,14 @@ object Brain {
     // ---- Speaking ----
 
     fun phrase(p: Phrase, vararg args: Any): String =
-        Phrases.get(p, *args)
+        Phrases.get(speaker.effectiveLanguage, p, *args)
 
     fun say(p: Phrase, vararg args: Any) = speaker.say { phrase(p, *args) }
+
+    fun setLanguage(code: String) {
+        prefs.language = code
+        speaker.setLanguage(code)
+    }
 
     // ---- Contacts ----
 
