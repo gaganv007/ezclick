@@ -6,6 +6,11 @@ import android.content.Context
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("ezclick", Context.MODE_PRIVATE)
 
+    /** Language the phone speaks in: te (Telugu) or en (English). */
+    var language: String
+        get() = sp.getString("language", "te") ?: "te"
+        set(v) = sp.edit().putString("language", v).apply()
+
     /** Which person in the contact list is chosen right now. */
     var selectedIndex: Int
         get() = sp.getInt("selectedIndex", 0)
