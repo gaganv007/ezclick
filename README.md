@@ -71,7 +71,6 @@ Every push to GitHub builds the app. Download `ezclick.apk` from the
 
 ```bash
 brew install --cask android-platform-tools   # adb
-brew install gh && gh auth login              # to download the app from GitHub
 git clone https://github.com/gaganv007/ezclick && cd ezclick
 ./scripts/setup-phone.sh
 ```
