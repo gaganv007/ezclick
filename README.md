@@ -3,7 +3,7 @@
 EzClick turns an Android phone (built for a Moto G) into a phone a blind person can use
 with only the **volume up**, **volume down** and **power** buttons. It makes, answers and
 ends **WhatsApp** voice and video calls, switches the front and back camera, keeps every
-volume at maximum, and talks out loud in Telugu.
+volume at maximum, and talks out loud in Telugu (or English).
 
 No SIM card is needed. Everything goes through WhatsApp over Wi-Fi.
 
@@ -63,7 +63,7 @@ Every push to GitHub builds the app. Download `ezclick.apk` from the
 4. Turn on USB debugging: Settings > About phone > tap **Build number** 7 times. Then
    Settings > System > Developer options > **USB debugging** on.
 5. Keep the phone's own language as English. That keeps WhatsApp's button names predictable.
-   EzClick always speaks Telugu, whatever the phone's language is.
+   EzClick speaks Telugu (or English, chosen on its setup screen), whatever the phone's language is.
 6. Install the Telugu voice: Settings > System > Languages > Text-to-speech output >
    Google (gear) > Install voice data > Telugu.
 
