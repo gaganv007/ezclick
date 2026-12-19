@@ -49,9 +49,9 @@ object Phrases {
             Phrase.IN_CALL_WITH to "Talking with %s.",
             Phrase.UNKNOWN_CALLER to "someone",
             Phrase.NOT_SET_UP to "Phone is not set up yet.",
-            // %1$s = part of day, %2$d = hour (1-12), %3$d = minutes
-            Phrase.TIME to "The time is %2$d %3$02d, %1$s.",
-            Phrase.TIME_EXACT_HOUR to "The time is %2$d o'clock, %1$s.",
+            // %1\$s = part of day, %2\$d = hour (1-12), %3\$d = minutes
+            Phrase.TIME to "The time is %2\$d %3\$02d, %1\$s.",
+            Phrase.TIME_EXACT_HOUR to "The time is %2\$d o'clock, %1\$s.",
             Phrase.MORNING to "in the morning",
             Phrase.AFTERNOON to "in the afternoon",
             Phrase.EVENING to "in the evening",
@@ -79,8 +79,8 @@ object Phrases {
             Phrase.IN_CALL_WITH to "%s తో మాట్లాడుతున్నారు.",
             Phrase.UNKNOWN_CALLER to "ఎవరో",
             Phrase.NOT_SET_UP to "ఫోన్ ఇంకా సెట్ చేయలేదు.",
-            Phrase.TIME to "ఇప్పుడు సమయం %1$s %2$d గంటల %3$d నిమిషాలు.",
-            Phrase.TIME_EXACT_HOUR to "ఇప్పుడు సమయం %1$s %2$d గంటలు.",
+            Phrase.TIME to "ఇప్పుడు సమయం %1\$s %2\$d గంటల %3\$d నిమిషాలు.",
+            Phrase.TIME_EXACT_HOUR to "ఇప్పుడు సమయం %1\$s %2\$d గంటలు.",
             Phrase.MORNING to "ఉదయం",
             Phrase.AFTERNOON to "మధ్యాహ్నం",
             Phrase.EVENING to "సాయంత్రం",
