@@ -9,34 +9,66 @@ enum class Phrase {
     HELP_IDLE, HELP_RINGING, HELP_CALL, IN_CALL_WITH, UNKNOWN_CALLER, NOT_SET_UP,
 }
 
-/** Spoken sentences, in Telugu. %s is replaced by a person's name. */
+/**
+ * Spoken sentences in each language. %s is replaced by a person's name.
+ * To add a language, copy the "en" block, translate it and add it to LANGUAGES.
+ */
 object Phrases {
-    val LOCALE: Locale = Locale.forLanguageTag("te-IN")
+    val LANGUAGES = linkedMapOf(
+        "te" to "Telugu / తెలుగు",
+        "en" to "English",
+    )
 
-    fun get(phrase: Phrase, vararg args: Any): String {
-        val template = TABLE.getValue(phrase)
+    fun locale(code: String): Locale = Locale.forLanguageTag("$code-IN")
+
+    fun get(language: String, phrase: Phrase, vararg args: Any): String {
+        val table = TABLE[language] ?: TABLE.getValue("en")
+        val template = table[phrase] ?: TABLE.getValue("en").getValue(phrase)
         return if (args.isEmpty()) template else String.format(Locale.ROOT, template, *args)
     }
 
-    private val TABLE: Map<Phrase, String> = mapOf(
-        Phrase.READY to "ఫోన్ సిద్ధంగా ఉంది.",
-        Phrase.CALLING_VIDEO to "%s కి వీడియో కాల్ చేస్తున్నాం.",
-        Phrase.CALLING_VOICE to "%s కి కాల్ చేస్తున్నాం.",
-        Phrase.INCOMING to "%s నుండి కాల్ వస్తోంది. ఎత్తడానికి పైన బటన్ నొక్కండి.",
-        Phrase.INCOMING_VIDEO to "%s నుండి వీడియో కాల్ వస్తోంది. ఎత్తడానికి పైన బటన్ నొక్కండి.",
-        Phrase.ANSWERING to "కాల్ ఎత్తుతున్నాం.",
-        Phrase.REJECTED to "కాల్ కట్ చేశాం.",
-        Phrase.CALL_ENDED to "కాల్ అయిపోయింది.",
-        Phrase.FRONT_CAMERA to "ముందు కెమెరా.",
-        Phrase.BACK_CAMERA to "వెనుక కెమెరా.",
-        Phrase.CAMERA_ON_OFF to "కెమెరా ఆన్ లేదా ఆఫ్.",
-        Phrase.NO_CONTACTS to "ఎవరూ దొరకలేదు.",
-        Phrase.NO_WHATSAPP to "వాట్సాప్ పని చేయడం లేదు.",
-        Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన లేదా కింద బటన్ నొక్కండి. వీడియో కాల్ కోసం పైన బటన్ నొక్కి పట్టుకోండి. మామూలు కాల్ కోసం కింద బటన్ నొక్కి పట్టుకోండి.",
-        Phrase.HELP_RINGING to "ఎత్తడానికి పైన బటన్ నొక్కండి. కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి.",
-        Phrase.HELP_CALL to "కెమెరా మార్చడానికి పైన బటన్ నొక్కండి. కాల్ కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి, లేదా పవర్ బటన్ నొక్కండి.",
-        Phrase.IN_CALL_WITH to "%s తో మాట్లాడుతున్నారు.",
-        Phrase.UNKNOWN_CALLER to "ఎవరో",
-        Phrase.NOT_SET_UP to "ఫోన్ ఇంకా సెట్ చేయలేదు.",
+    private val TABLE: Map<String, Map<Phrase, String>> = mapOf(
+        "en" to mapOf(
+            Phrase.READY to "Phone is ready.",
+            Phrase.CALLING_VIDEO to "Video calling %s.",
+            Phrase.CALLING_VOICE to "Calling %s.",
+            Phrase.INCOMING to "Call from %s. Press the top button to answer.",
+            Phrase.INCOMING_VIDEO to "Video call from %s. Press the top button to answer.",
+            Phrase.ANSWERING to "Answering.",
+            Phrase.REJECTED to "Call rejected.",
+            Phrase.CALL_ENDED to "Call ended.",
+            Phrase.FRONT_CAMERA to "Front camera.",
+            Phrase.BACK_CAMERA to "Back camera.",
+            Phrase.CAMERA_ON_OFF to "Camera on or off.",
+            Phrase.NO_CONTACTS to "No people found.",
+            Phrase.NO_WHATSAPP to "WhatsApp is not working.",
+            Phrase.HELP_IDLE to "Press the top or bottom button to choose a person. Hold the top button for a video call. Hold the bottom button for a voice call.",
+            Phrase.HELP_RINGING to "Press the top button to answer. Hold the bottom button to reject.",
+            Phrase.HELP_CALL to "Press the top button to change the camera. Hold the bottom button, or press power, to end the call.",
+            Phrase.IN_CALL_WITH to "Talking with %s.",
+            Phrase.UNKNOWN_CALLER to "someone",
+            Phrase.NOT_SET_UP to "Phone is not set up yet.",
+        ),
+        "te" to mapOf(
+            Phrase.READY to "ఫోన్ సిద్ధంగా ఉంది.",
+            Phrase.CALLING_VIDEO to "%s కి వీడియో కాల్ చేస్తున్నాం.",
+            Phrase.CALLING_VOICE to "%s కి కాల్ చేస్తున్నాం.",
+            Phrase.INCOMING to "%s నుండి కాల్ వస్తోంది. ఎత్తడానికి పైన బటన్ నొక్కండి.",
+            Phrase.INCOMING_VIDEO to "%s నుండి వీడియో కాల్ వస్తోంది. ఎత్తడానికి పైన బటన్ నొక్కండి.",
+            Phrase.ANSWERING to "కాల్ ఎత్తుతున్నాం.",
+            Phrase.REJECTED to "కాల్ కట్ చేశాం.",
+            Phrase.CALL_ENDED to "కాల్ అయిపోయింది.",
+            Phrase.FRONT_CAMERA to "ముందు కెమెరా.",
+            Phrase.BACK_CAMERA to "వెనుక కెమెరా.",
+            Phrase.CAMERA_ON_OFF to "కెమెరా ఆన్ లేదా ఆఫ్.",
+            Phrase.NO_CONTACTS to "ఎవరూ దొరకలేదు.",
+            Phrase.NO_WHATSAPP to "వాట్సాప్ పని చేయడం లేదు.",
+            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన లేదా కింద బటన్ నొక్కండి. వీడియో కాల్ కోసం పైన బటన్ నొక్కి పట్టుకోండి. మామూలు కాల్ కోసం కింద బటన్ నొక్కి పట్టుకోండి.",
+            Phrase.HELP_RINGING to "ఎత్తడానికి పైన బటన్ నొక్కండి. కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి.",
+            Phrase.HELP_CALL to "కెమెరా మార్చడానికి పైన బటన్ నొక్కండి. కాల్ కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి, లేదా పవర్ బటన్ నొక్కండి.",
+            Phrase.IN_CALL_WITH to "%s తో మాట్లాడుతున్నారు.",
+            Phrase.UNKNOWN_CALLER to "ఎవరో",
+            Phrase.NOT_SET_UP to "ఫోన్ ఇంకా సెట్ చేయలేదు.",
+        ),
     )
 }
