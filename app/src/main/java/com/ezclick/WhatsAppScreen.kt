@@ -18,6 +18,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 class WhatsAppScreen(
     private val service: AccessibilityService,
     private val handler: Handler,
+    /** Called before every screen tap or swipe, so the touch shield can let it through. */
+    private val beforeGesture: () -> Unit = {},
 ) {
     private class Target(
         val ids: List<String>,
@@ -187,7 +189,7 @@ class WhatsAppScreen(
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
             .build()
-        return service.dispatchGesture(gesture, null, null)
+        return dispatch(gesture)
     }
 
     private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long): Boolean {
@@ -198,7 +200,14 @@ class WhatsAppScreen(
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, durationMs))
             .build()
-        return service.dispatchGesture(gesture, null, null)
+        return dispatch(gesture)
+    }
+
+    private fun dispatch(gesture: GestureDescription): Boolean {
+        beforeGesture()
+        // Give the touch shield a moment to step aside before touching the screen.
+        handler.postDelayed({ service.dispatchGesture(gesture, null, null) }, 120)
+        return true
     }
 
     private fun screenSize(): Pair<Int, Int> {
