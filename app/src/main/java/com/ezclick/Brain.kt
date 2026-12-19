@@ -143,7 +143,8 @@ object Brain {
         when (CallMonitor.state) {
             CallMonitor.State.RINGING -> if (prefs.powerEndsCall) reject()
             CallMonitor.State.IN_CALL -> if (prefs.powerEndsCall) hangUp()
-            CallMonitor.State.IDLE -> sayTime()
+            // Wait until the screen is back on: Android mutes speech while the screen is off.
+            CallMonitor.State.IDLE -> handler.postDelayed({ sayTime() }, 1000)
         }
     }
 
