@@ -7,7 +7,7 @@ enum class Phrase {
     READY, CALLING_VIDEO, CALLING_VOICE, INCOMING, INCOMING_VIDEO, ANSWERING, REJECTED,
     CALL_ENDED, FRONT_CAMERA, BACK_CAMERA, CAMERA_ON_OFF, NO_CONTACTS, NO_WHATSAPP,
     HELP_IDLE, HELP_RINGING, HELP_CALL, IN_CALL_WITH, UNKNOWN_CALLER, NOT_SET_UP,
-    TIME, TIME_EXACT_HOUR, MORNING, AFTERNOON, EVENING, NIGHT, TOUCH_ON, TOUCH_OFF,
+    TIME, TIME_EXACT_HOUR, MORNING, AFTERNOON, EVENING, NIGHT,
 }
 
 /**
@@ -56,8 +56,6 @@ object Phrases {
             Phrase.AFTERNOON to "in the afternoon",
             Phrase.EVENING to "in the evening",
             Phrase.NIGHT to "at night",
-            Phrase.TOUCH_ON to "Touch screen unlocked for five minutes.",
-            Phrase.TOUCH_OFF to "Touch screen locked.",
         ),
         "te" to mapOf(
             Phrase.READY to "ఫోన్ సిద్ధంగా ఉంది.",
@@ -85,8 +83,6 @@ object Phrases {
             Phrase.AFTERNOON to "మధ్యాహ్నం",
             Phrase.EVENING to "సాయంత్రం",
             Phrase.NIGHT to "రాత్రి",
-            Phrase.TOUCH_ON to "టచ్ స్క్రీన్ ఐదు నిమిషాలు ఆన్ చేశాం.",
-            Phrase.TOUCH_OFF to "టచ్ స్క్రీన్ ఆఫ్ చేశాం.",
         ),
     )
 }
