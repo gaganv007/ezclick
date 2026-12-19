@@ -86,6 +86,10 @@ class SetupActivity : Activity() {
         column.addView(check("Keep screen on all the time (needed for buttons)", Brain.prefs.keepScreenOn) {
             Brain.prefs.keepScreenOn = it
         })
+        column.addView(check("Lock touchscreen (hold both volume buttons 5 seconds to unlock)", Brain.prefs.touchLock) {
+            Brain.prefs.touchLock = it
+            ButtonService.instance?.shield?.update()
+        })
         column.addView(check("Slow voice", Brain.prefs.speechRate < 0.95f) {
             Brain.prefs.speechRate = if (it) 0.85f else 1.0f
             Brain.speaker.setRate(Brain.prefs.speechRate)
@@ -97,6 +101,7 @@ class SetupActivity : Activity() {
             refresh()
         })
         column.addView(button("Say the button help") { Brain.say(Phrase.HELP_IDLE) })
+        column.addView(button("Say the time") { Brain.sayTime() })
         column.addView(button("Video call the chosen person") { Brain.startCall(video = true) })
 
         column.addView(header("5. Full phone lock (kiosk)"))
@@ -166,6 +171,8 @@ class SetupActivity : Activity() {
     }
 
     private fun goHome() {
+        // Leaving setup: lock the touchscreen again straight away.
+        ButtonService.instance?.shield?.lockNow()
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
         finish()
     }
