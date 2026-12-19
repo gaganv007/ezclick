@@ -26,18 +26,10 @@ No SIM card is needed. Everything goes through WhatsApp over Wi-Fi.
 | In a call | Bottom | Say who he is talking to |
 | In a call | Hold bottom, or Power | **End the call** |
 | Any time | Both together | Speak the help for that moment |
-| Any time | Hold both for 5 seconds | **Family only:** unlock the touchscreen for 5 minutes (do it again to lock) |
 
 Every press beeps, so he knows it was felt. While a call rings, the phone keeps saying
 who is calling. All volumes are forced to maximum all the time, and the loudspeaker is
 turned on in every call.
-
-## Touchscreen lock
-
-The touchscreen is switched off by an invisible layer, so stray touches can't open apps or end
-calls. The buttons still work. To change anything, hold both volume buttons for 5 seconds: the
-phone says the screen is unlocked for 5 minutes. Then tap the top-left corner 7 times for the
-setup screen. Leaving the setup screen locks it again. The lock can be turned off on the setup screen.
 
 ## How it works
 
@@ -99,7 +91,7 @@ Android only allows this when the phone has no accounts. If it refuses, remove t
 account and the WhatsApp entry under Settings > Passwords & accounts, run it again, then add
 the Google account back. After this the phone only ever shows EzClick and WhatsApp.
 
-**To get into the setup screen later:** hold both volume buttons for 5 seconds to unlock the touchscreen, then tap the top-left corner of the screen 7 times quickly.
+**To get into the setup screen later:** tap the top-left corner of the screen 7 times quickly.
 "Unlock phone for family use" there turns the lock off.
 
 ## Updating
