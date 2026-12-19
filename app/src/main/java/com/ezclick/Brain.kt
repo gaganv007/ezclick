@@ -17,7 +17,6 @@ import java.util.Calendar
  * No call:      top = next person, bottom = previous person,
  *               hold top = video call, hold bottom = voice call, both = help,
  *               power = say the time.
- * Any time:     hold both for 5 seconds = family unlocks / locks the touchscreen.
  * Ringing:      top = answer, hold bottom = reject, bottom = say who is calling,
  *               power = reject, both = help.
  * During call:  top = switch front/back camera, hold top = camera on/off,
@@ -95,10 +94,6 @@ object Brain {
     fun onButton(action: ButtonAction) {
         if (action == ButtonAction.UP_LONG || action == ButtonAction.DOWN_LONG) Tones.long() else Tones.short()
         volume.maxAll()
-        if (action == ButtonAction.BOTH_LONG) {
-            toggleFamilyTouch()
-            return
-        }
         when (CallMonitor.state) {
             CallMonitor.State.IDLE -> onIdleButton(action)
             CallMonitor.State.RINGING -> onRingingButton(action)
@@ -113,7 +108,6 @@ object Brain {
             ButtonAction.UP_LONG -> startCall(video = true)
             ButtonAction.DOWN_LONG -> startCall(video = false)
             ButtonAction.BOTH -> say(Phrase.HELP_IDLE)
-            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
@@ -123,7 +117,6 @@ object Brain {
             ButtonAction.DOWN_SHORT -> announceIncoming()
             ButtonAction.DOWN_LONG -> reject()
             ButtonAction.BOTH -> say(Phrase.HELP_RINGING)
-            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
@@ -134,7 +127,6 @@ object Brain {
             ButtonAction.DOWN_SHORT -> say(Phrase.IN_CALL_WITH, callerOrSomeone())
             ButtonAction.DOWN_LONG -> hangUp()
             ButtonAction.BOTH -> say(Phrase.HELP_CALL)
-            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
@@ -171,18 +163,6 @@ object Brain {
         }
     }
 
-    /** Family's secret: hold both volume buttons for 5 seconds to unlock or lock the touchscreen. */
-    private fun toggleFamilyTouch() {
-        val shield = ButtonService.instance?.shield ?: return
-        if (shield.isLocked) {
-            shield.unlockFor(TouchShield.FAMILY_UNLOCK_MS)
-            say(Phrase.TOUCH_ON)
-        } else {
-            shield.lockNow()
-            say(Phrase.TOUCH_OFF)
-        }
-        notifyChanged()
-    }
 
     // ---- What each action does ----
 
