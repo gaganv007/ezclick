@@ -7,6 +7,7 @@ enum class Phrase {
     READY, CALLING_VIDEO, CALLING_VOICE, INCOMING, INCOMING_VIDEO, ANSWERING, REJECTED,
     CALL_ENDED, FRONT_CAMERA, BACK_CAMERA, CAMERA_ON_OFF, NO_CONTACTS, NO_WHATSAPP,
     HELP_IDLE, HELP_RINGING, HELP_CALL, IN_CALL_WITH, UNKNOWN_CALLER, NOT_SET_UP,
+    TIME, TIME_EXACT_HOUR, MORNING, AFTERNOON, EVENING, NIGHT, TOUCH_ON, TOUCH_OFF,
 }
 
 /**
@@ -42,12 +43,21 @@ object Phrases {
             Phrase.CAMERA_ON_OFF to "Camera on or off.",
             Phrase.NO_CONTACTS to "No people found.",
             Phrase.NO_WHATSAPP to "WhatsApp is not working.",
-            Phrase.HELP_IDLE to "Press the top or bottom button to choose a person. Hold the top button for a video call. Hold the bottom button for a voice call.",
+            Phrase.HELP_IDLE to "Press the top or bottom button to choose a person. Hold the top button for a video call. Hold the bottom button for a voice call. Press power to hear the time.",
             Phrase.HELP_RINGING to "Press the top button to answer. Hold the bottom button to reject.",
             Phrase.HELP_CALL to "Press the top button to change the camera. Hold the bottom button, or press power, to end the call.",
             Phrase.IN_CALL_WITH to "Talking with %s.",
             Phrase.UNKNOWN_CALLER to "someone",
             Phrase.NOT_SET_UP to "Phone is not set up yet.",
+            // %1$s = part of day, %2$d = hour (1-12), %3$d = minutes
+            Phrase.TIME to "The time is %2$d %3$02d, %1$s.",
+            Phrase.TIME_EXACT_HOUR to "The time is %2$d o'clock, %1$s.",
+            Phrase.MORNING to "in the morning",
+            Phrase.AFTERNOON to "in the afternoon",
+            Phrase.EVENING to "in the evening",
+            Phrase.NIGHT to "at night",
+            Phrase.TOUCH_ON to "Touch screen unlocked for five minutes.",
+            Phrase.TOUCH_OFF to "Touch screen locked.",
         ),
         "te" to mapOf(
             Phrase.READY to "ఫోన్ సిద్ధంగా ఉంది.",
@@ -63,12 +73,20 @@ object Phrases {
             Phrase.CAMERA_ON_OFF to "కెమెరా ఆన్ లేదా ఆఫ్.",
             Phrase.NO_CONTACTS to "ఎవరూ దొరకలేదు.",
             Phrase.NO_WHATSAPP to "వాట్సాప్ పని చేయడం లేదు.",
-            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన లేదా కింద బటన్ నొక్కండి. వీడియో కాల్ కోసం పైన బటన్ నొక్కి పట్టుకోండి. మామూలు కాల్ కోసం కింద బటన్ నొక్కి పట్టుకోండి.",
+            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన లేదా కింద బటన్ నొక్కండి. వీడియో కాల్ కోసం పైన బటన్ నొక్కి పట్టుకోండి. మామూలు కాల్ కోసం కింద బటన్ నొక్కి పట్టుకోండి. సమయం వినడానికి పవర్ బటన్ నొక్కండి.",
             Phrase.HELP_RINGING to "ఎత్తడానికి పైన బటన్ నొక్కండి. కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి.",
             Phrase.HELP_CALL to "కెమెరా మార్చడానికి పైన బటన్ నొక్కండి. కాల్ కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి, లేదా పవర్ బటన్ నొక్కండి.",
             Phrase.IN_CALL_WITH to "%s తో మాట్లాడుతున్నారు.",
             Phrase.UNKNOWN_CALLER to "ఎవరో",
             Phrase.NOT_SET_UP to "ఫోన్ ఇంకా సెట్ చేయలేదు.",
+            Phrase.TIME to "ఇప్పుడు సమయం %1$s %2$d గంటల %3$d నిమిషాలు.",
+            Phrase.TIME_EXACT_HOUR to "ఇప్పుడు సమయం %1$s %2$d గంటలు.",
+            Phrase.MORNING to "ఉదయం",
+            Phrase.AFTERNOON to "మధ్యాహ్నం",
+            Phrase.EVENING to "సాయంత్రం",
+            Phrase.NIGHT to "రాత్రి",
+            Phrase.TOUCH_ON to "టచ్ స్క్రీన్ ఐదు నిమిషాలు ఆన్ చేశాం.",
+            Phrase.TOUCH_OFF to "టచ్ స్క్రీన్ ఆఫ్ చేశాం.",
         ),
     )
 }
