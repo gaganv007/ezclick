@@ -140,10 +140,7 @@ class HomeActivity : Activity() {
                 val contact = Brain.currentContact()
                 statusView.text = "Ready  (${Brain.prefs.selectedIndex + 1} of ${Brain.contactCount()})"
                 nameView.text = contact?.name ?: "No WhatsApp contacts"
-                val touch = if (ButtonService.instance?.shield?.isLocked == true) "Touch locked" else "Touch unlocked"
-                helpView.text = "Top / bottom: choose person\nHold top: video call   Hold bottom: voice call\n" +
-                    "Power: say the time   Both together: help\n" +
-                    "$touch (family: hold both buttons 5 s)"
+                helpView.text = "Top / bottom: choose person\nHold top: video call   Hold bottom: voice call\nPower: say the time   Both together: help"
             }
         }
     }
