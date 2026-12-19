@@ -15,8 +15,6 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 
@@ -57,25 +55,7 @@ class SetupActivity : Activity() {
         })
         column.addView(button("Never stop EzClick (battery)") { askBatteryExemption() })
 
-        column.addView(header("2. Language he understands"))
-        val group = RadioGroup(this)
-        for ((code, label) in Phrases.LANGUAGES) {
-            group.addView(RadioButton(this).apply {
-                text = label
-                textSize = 18f
-                setTextColor(Color.WHITE)
-                id = code.hashCode() and 0x7fffffff
-                isChecked = Brain.prefs.language == code
-                setOnClickListener {
-                    Brain.setLanguage(code)
-                    Brain.say(Phrase.READY)
-                    refresh()
-                }
-            })
-        }
-        column.addView(group)
-
-        column.addView(header("3. Options"))
+        column.addView(header("2. Options"))
         column.addView(check("Power button ends calls", Brain.prefs.powerEndsCall) { Brain.prefs.powerEndsCall = it })
         column.addView(check("Loudspeaker on in every call", Brain.prefs.autoSpeaker) { Brain.prefs.autoSpeaker = it })
         column.addView(check("Only starred (favourite) contacts", Brain.prefs.favoritesOnly) {
@@ -91,7 +71,7 @@ class SetupActivity : Activity() {
             Brain.speaker.setRate(Brain.prefs.speechRate)
         })
 
-        column.addView(header("4. Test"))
+        column.addView(header("3. Test"))
         column.addView(button("Reload WhatsApp contacts") {
             Brain.reloadContacts()
             refresh()
@@ -99,7 +79,7 @@ class SetupActivity : Activity() {
         column.addView(button("Say the button help") { Brain.say(Phrase.HELP_IDLE) })
         column.addView(button("Video call the chosen person") { Brain.startCall(video = true) })
 
-        column.addView(header("5. Full phone lock (kiosk)"))
+        column.addView(header("4. Full phone lock (kiosk)"))
         column.addView(button("Lock phone to EzClick + WhatsApp") {
             Brain.prefs.kioskEnabled = true
             Kiosk.apply(this)
@@ -142,14 +122,14 @@ class SetupActivity : Activity() {
             "Call watcher (notification access) on" to (CallNotificationListener.instance != null),
             "Battery: never stopped" to pm.isIgnoringBatteryOptimizations(packageName),
             "WhatsApp installed" to WhatsAppCaller.isInstalled(this),
-            "Voice for chosen language installed" to Brain.speaker.languageOk,
+            "Telugu voice installed" to Brain.speaker.languageOk,
             "Full phone control (device owner)" to Kiosk.isDeviceOwner(this),
         )
         val text = StringBuilder()
         for ((label, ok) in lines) text.append(if (ok) "✅ " else "❌ ").append(label).append('\n')
         text.append("\nWhatsApp contacts found: ${Brain.contactCount()}")
         if (!Brain.speaker.languageOk) {
-            text.append("\n\nThe voice for this language is missing. Open Settings > System > Languages > Text-to-speech > Google > Install voice data.")
+            text.append("\n\nThe Telugu voice is missing. Open Settings > System > Languages > Text-to-speech > Google > Install voice data.")
         }
         statusView.text = text
     }
