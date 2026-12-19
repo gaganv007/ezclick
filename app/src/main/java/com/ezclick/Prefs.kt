@@ -41,11 +41,6 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("keepScreenOn", true)
         set(v) = sp.edit().putBoolean("keepScreenOn", v).apply()
 
-    /** Off unless the family turns it on in setup. Blocks the touchscreen so stray touches do nothing. Family unlocks it by holding both volume buttons. */
-    var touchLock: Boolean
-        get() = sp.getBoolean("touchLock", false)
-        set(v) = sp.edit().putBoolean("touchLock", v).apply()
-
     /** How fast the phone talks. 1.0 is normal. */
     var speechRate: Float
         get() = sp.getFloat("speechRate", 0.85f)
