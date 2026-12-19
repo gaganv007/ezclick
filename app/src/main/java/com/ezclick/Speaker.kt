@@ -6,16 +6,22 @@ import android.speech.tts.TextToSpeech
 import android.util.Log
 
 /** Talks to the user with the phone's text-to-speech voice. */
-class Speaker(context: Context, private var rate: Float) :
+class Speaker(context: Context, initialLanguage: String, private var rate: Float) :
     TextToSpeech.OnInitListener {
 
     private val tts = TextToSpeech(context.applicationContext, this)
 
     @Volatile
     private var ready = false
+    private var wantedLanguage = initialLanguage
     private var pending: (() -> String)? = null
 
-    /** False when the Telugu voice is not installed on the phone. */
+    /** Language actually being spoken. Falls back to English if the voice is missing. */
+    @Volatile
+    var effectiveLanguage: String = initialLanguage
+        private set
+
+    /** False when the chosen language's voice is not installed on the phone. */
     @Volatile
     var languageOk: Boolean = true
         private set
@@ -32,9 +38,15 @@ class Speaker(context: Context, private var rate: Float) :
                 .build()
         )
         tts.setSpeechRate(rate)
-        applyLanguage()
+        applyLanguage(wantedLanguage)
         ready = true
         pending?.let { pending = null; speakNow(it()) }
+    }
+
+    fun setLanguage(code: String) {
+        wantedLanguage = code
+        effectiveLanguage = code
+        if (ready) applyLanguage(code)
     }
 
     fun setRate(newRate: Float) {
@@ -42,14 +54,20 @@ class Speaker(context: Context, private var rate: Float) :
         if (ready) tts.setSpeechRate(newRate)
     }
 
-    private fun applyLanguage() {
-        val result = tts.setLanguage(Phrases.LOCALE)
+    private fun applyLanguage(code: String) {
+        val result = tts.setLanguage(Phrases.locale(code))
         languageOk = result != TextToSpeech.LANG_MISSING_DATA &&
             result != TextToSpeech.LANG_NOT_SUPPORTED
-        if (!languageOk) Log.w(TAG, "Telugu voice is missing on this phone")
+        effectiveLanguage = if (languageOk) {
+            code
+        } else {
+            Log.w(TAG, "Voice for $code is missing, using English")
+            tts.setLanguage(Phrases.locale("en"))
+            "en"
+        }
     }
 
-    /** Speak text. If the voice is still starting, the text is spoken as soon as it is ready. */
+    /** Speak text. The text is built only once the voice is ready, so it uses the right language. */
     fun say(text: () -> String) {
         if (!ready) {
             pending = text
