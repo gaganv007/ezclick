@@ -111,4 +111,4 @@ sleep 2
 adb shell am start -n "$PKG/.SetupActivity" >/dev/null
 
 say "Done. Check the setup screen on the phone: every line should have a green tick."
-echo "Pick his language there, then tap 'Done'."
+echo "Then tap 'Done'."
