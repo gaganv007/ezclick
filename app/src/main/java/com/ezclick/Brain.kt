@@ -8,13 +8,16 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import java.util.Calendar
 
 /**
  * Decides what each button press does, depending on whether a call is ringing,
  * going on, or not happening.
  *
  * No call:      top = next person, bottom = previous person,
- *               hold top = video call, hold bottom = voice call, both = help.
+ *               hold top = video call, hold bottom = voice call, both = help,
+ *               power = say the time.
+ * Any time:     hold both for 5 seconds = family unlocks / locks the touchscreen.
  * Ringing:      top = answer, hold bottom = reject, bottom = say who is calling,
  *               power = reject, both = help.
  * During call:  top = switch front/back camera, hold top = camera on/off,
@@ -92,6 +95,10 @@ object Brain {
     fun onButton(action: ButtonAction) {
         if (action == ButtonAction.UP_LONG || action == ButtonAction.DOWN_LONG) Tones.long() else Tones.short()
         volume.maxAll()
+        if (action == ButtonAction.BOTH_LONG) {
+            toggleFamilyTouch()
+            return
+        }
         when (CallMonitor.state) {
             CallMonitor.State.IDLE -> onIdleButton(action)
             CallMonitor.State.RINGING -> onRingingButton(action)
@@ -106,6 +113,7 @@ object Brain {
             ButtonAction.UP_LONG -> startCall(video = true)
             ButtonAction.DOWN_LONG -> startCall(video = false)
             ButtonAction.BOTH -> say(Phrase.HELP_IDLE)
+            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
@@ -115,6 +123,7 @@ object Brain {
             ButtonAction.DOWN_SHORT -> announceIncoming()
             ButtonAction.DOWN_LONG -> reject()
             ButtonAction.BOTH -> say(Phrase.HELP_RINGING)
+            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
@@ -125,17 +134,53 @@ object Brain {
             ButtonAction.DOWN_SHORT -> say(Phrase.IN_CALL_WITH, callerOrSomeone())
             ButtonAction.DOWN_LONG -> hangUp()
             ButtonAction.BOTH -> say(Phrase.HELP_CALL)
+            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
     /** The guardian service calls this when the power button turns the screen off. */
     fun onPowerPressed() {
-        if (!prefs.powerEndsCall) return
         when (CallMonitor.state) {
-            CallMonitor.State.RINGING -> reject()
-            CallMonitor.State.IN_CALL -> hangUp()
-            CallMonitor.State.IDLE -> Unit
+            CallMonitor.State.RINGING -> if (prefs.powerEndsCall) reject()
+            CallMonitor.State.IN_CALL -> if (prefs.powerEndsCall) hangUp()
+            CallMonitor.State.IDLE -> sayTime()
         }
+    }
+
+    /** Speak the current time, e.g. "the time is 10 15, in the morning". */
+    fun sayTime() {
+        speaker.say {
+            val now = Calendar.getInstance()
+            val hour24 = now.get(Calendar.HOUR_OF_DAY)
+            val minute = now.get(Calendar.MINUTE)
+            val hour12 = if (hour24 % 12 == 0) 12 else hour24 % 12
+            val partOfDay = phrase(
+                when (hour24) {
+                    in 5..11 -> Phrase.MORNING
+                    in 12..15 -> Phrase.AFTERNOON
+                    in 16..19 -> Phrase.EVENING
+                    else -> Phrase.NIGHT
+                }
+            )
+            if (minute == 0) {
+                phrase(Phrase.TIME_EXACT_HOUR, partOfDay, hour12)
+            } else {
+                phrase(Phrase.TIME, partOfDay, hour12, minute)
+            }
+        }
+    }
+
+    /** Family's secret: hold both volume buttons for 5 seconds to unlock or lock the touchscreen. */
+    private fun toggleFamilyTouch() {
+        val shield = ButtonService.instance?.shield ?: return
+        if (shield.isLocked) {
+            shield.unlockFor(TouchShield.FAMILY_UNLOCK_MS)
+            say(Phrase.TOUCH_ON)
+        } else {
+            shield.lockNow()
+            say(Phrase.TOUCH_OFF)
+        }
+        notifyChanged()
     }
 
     // ---- What each action does ----
