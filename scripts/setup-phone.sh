@@ -49,12 +49,10 @@ fi
 
 if [ -z "$APK" ]; then
   say "Downloading the newest app from GitHub"
-  if ! command -v gh >/dev/null 2>&1; then
-    echo "The GitHub tool is missing. Install it with:  brew install gh   then run:  gh auth login"
-    exit 1
-  fi
   TMP="$(mktemp -d)"
-  gh release download latest -R "$REPO" -p ezclick.apk -D "$TMP" --clobber
+  curl -fL --progress-bar -o "$TMP/ezclick.apk" \
+    "https://github.com/$REPO/releases/download/latest/ezclick.apk" ||
+    gh release download latest -R "$REPO" -p ezclick.apk -D "$TMP" --clobber
   APK="$TMP/ezclick.apk"
 fi
 
