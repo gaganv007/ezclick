@@ -26,15 +26,10 @@ class ButtonService : AccessibilityService() {
     lateinit var screen: WhatsAppScreen
         private set
 
-    lateinit var shield: TouchShield
-        private set
-
     override fun onServiceConnected() {
         super.onServiceConnected()
         Brain.init(this)
-        shield = TouchShield(this, handler)
-        screen = WhatsAppScreen(this, handler) { shield.letGestureThrough() }
-        shield.update()
+        screen = WhatsAppScreen(this, handler)
         buttons = ButtonInterpreter(handler) { Brain.onButton(it) }
         instance = this
         GuardianService.start(this)
@@ -55,13 +50,11 @@ class ButtonService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         instance = null
-        if (::shield.isInitialized) shield.remove()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         instance = null
-        if (::shield.isInitialized) shield.remove()
         super.onDestroy()
     }
 
