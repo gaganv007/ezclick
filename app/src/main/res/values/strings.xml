@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EzClick</string>
+    <string name="setup_title">EzClick setup</string>
+    <string name="accessibility_label">EzClick buttons</string>
+    <string name="notification_label">EzClick call watcher</string>
+    <string name="accessibility_description">Lets the volume buttons answer, make and end WhatsApp calls, and switch the camera, for a blind user.</string>
+</resources>
