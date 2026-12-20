@@ -18,8 +18,7 @@ import java.util.Calendar
  * No call:      top = next person, bottom = previous person,
  *               hold top = video call, hold bottom = voice call, both = help,
  *               power = say the time.
- * Ringing:      top = answer, hold bottom = reject, bottom = say who is calling,
- *               power = reject, both = help.
+ * Ringing:      any button answers (Android hides which button it was).
  * During call:  top = switch front/back camera, hold top = camera on/off,
  *               bottom = say who you're talking to, hold bottom = end call,
  *               power = end call, both = help.
@@ -56,11 +55,7 @@ object Brain {
         speaker = Speaker(app, prefs.language, prefs.speechRate)
         volume = VolumeKeeper(app)
         CallMonitor.addListener(::onCallStateChanged)
-        ringWatcher = RingWatcher(app.getSystemService(AudioManager::class.java), handler) {
-            // Any volume button while ringing (Android only lets us see the ringtone stop).
-            Tones.short()
-            answer()
-        }
+        ringWatcher = RingWatcher(app.getSystemService(AudioManager::class.java), handler)
         ringWatcher.start()
         initialized = true
         reloadContacts()
@@ -141,7 +136,8 @@ object Brain {
     /** The guardian service calls this when the power button turns the screen off. */
     fun onPowerPressed() {
         when (CallMonitor.state) {
-            CallMonitor.State.RINGING -> if (prefs.powerEndsCall) reject()
+            // While ringing every button answers (Android doesn't say which one was pressed).
+            CallMonitor.State.RINGING -> answer()
             CallMonitor.State.IN_CALL -> if (prefs.powerEndsCall) hangUp()
             // Wait until the screen is back on: Android mutes speech while the screen is off.
             CallMonitor.State.IDLE -> handler.postDelayed({ sayTime() }, 1000)
@@ -219,16 +215,35 @@ object Brain {
         }, 2200)
     }
 
+    private var lastAnswerAt = 0L
+
+    /** A volume button was pressed while a call rings (from [EzInCallService]). Either button answers. */
+    fun onButtonWhileRinging() {
+        Tones.short()
+        answer()
+    }
+
     fun answer() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastAnswerAt < 2500) return
+        lastAnswerAt = now
         stopRingAnnouncements()
         speaker.stop()
+        // 1. WhatsApp's own Answer button in its notification.
         var sent = CallMonitor.answerIntent?.let { send(it) } ?: false
+        // 2. Android's call system (works because EzClick is the calling app).
+        if (!sent) sent = EzInCallService.instance?.answer() ?: false
         if (!sent) sent = acceptThroughTelecom()
         if (!sent) ButtonService.instance?.screen?.answer()
-        // If it is still ringing after a moment, try pressing the screen button as well.
+        // Still ringing a moment later? Try the other ways too.
+        handler.postDelayed({
+            if (CallMonitor.state == CallMonitor.State.RINGING) {
+                if (EzInCallService.instance?.answer() != true) acceptThroughTelecom()
+            }
+        }, 1500)
         handler.postDelayed({
             if (CallMonitor.state == CallMonitor.State.RINGING) ButtonService.instance?.screen?.answer()
-        }, 2500)
+        }, 3000)
     }
 
     /** Android's own "answer the ringing call", which WhatsApp calls also go through. */
@@ -249,14 +264,16 @@ object Brain {
 
     fun reject() {
         stopRingAnnouncements()
-        val sent = CallMonitor.declineIntent?.let { send(it) } ?: false
+        var sent = CallMonitor.declineIntent?.let { send(it) } ?: false
+        if (!sent) sent = EzInCallService.instance?.reject() ?: false
         if (!sent) ButtonService.instance?.screen?.decline()
         say(Phrase.REJECTED)
         CallMonitor.endedByUs()
     }
 
     fun hangUp() {
-        val sent = CallMonitor.hangUpIntent?.let { send(it) } ?: false
+        var sent = CallMonitor.hangUpIntent?.let { send(it) } ?: false
+        if (!sent) sent = EzInCallService.instance?.hangUp() ?: false
         if (!sent) {
             ButtonService.instance?.screen?.endCall { ok ->
                 if (!ok) CallMonitor.declineIntent?.let { send(it) }
@@ -327,9 +344,8 @@ object Brain {
                     GuardianService.instance?.wakeScreen()
                     frontCamera = true
                     handler.removeCallbacks(ringAnnouncer)
-                    // Mute only once WhatsApp's ringtone is already playing, so it doesn't skip it:
-                    // the ringtone stopping is how we notice a button press (see RingWatcher).
-                    if (ringWatcher.ringtonePlaying) volume.silenceRing()
+                    // Only the spoken announcement should be heard, not the ringtone.
+                    volume.silenceRing()
                     handler.postDelayed(ringAnnouncer, 800)
                 }
 
@@ -341,6 +357,7 @@ object Brain {
                             handler.postDelayed({
                                 if (CallMonitor.state == CallMonitor.State.IN_CALL) {
                                     volume.speakerOn()
+                                    EzInCallService.instance?.speakerOn()
                                     ButtonService.instance?.screen?.ensureSpeakerOn()
                                 }
                             }, delay)
