@@ -21,8 +21,6 @@ No SIM card is needed. Everything goes through WhatsApp over Wi-Fi.
 | Call ringing | Top or bottom | **Answer** |
 | Call ringing | Power | Reject |
 | In a call | Top | **Switch front / back camera** (the phone says which) |
-| In a call | Hold top | Camera on / off |
-| In a call | Bottom | Say who he is talking to |
 | In a call | Hold bottom, or Power | **End the call** |
 | Any time | Both together | Speak the help for that moment |
 
