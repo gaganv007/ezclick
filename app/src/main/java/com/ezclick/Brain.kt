@@ -227,6 +227,7 @@ object Brain {
         val sent = CallMonitor.declineIntent?.let { send(it) } ?: false
         if (!sent) ButtonService.instance?.screen?.decline()
         say(Phrase.REJECTED)
+        CallMonitor.endedByUs()
     }
 
     fun hangUp() {
@@ -236,7 +237,7 @@ object Brain {
                 if (!ok) CallMonitor.declineIntent?.let { send(it) }
             }
         }
-        handler.postDelayed({ CallMonitor.recheck() }, 2000)
+        CallMonitor.endedByUs()
     }
 
     private fun flipCamera() {
