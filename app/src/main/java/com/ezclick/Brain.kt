@@ -18,7 +18,8 @@ import java.util.Calendar
  * No call:      top = next person, bottom = previous person,
  *               hold top = video call, hold bottom = voice call, both = help,
  *               power = say the time.
- * Ringing:      any button answers (Android hides which button it was).
+ * Ringing:      top or bottom = answer, power = reject. The caller's name and the call
+ *               type are repeated with a 2-second pause until the call is answered.
  * During call:  top = switch front/back camera, hold top = camera on/off,
  *               bottom = say who you're talking to, hold bottom = end call,
  *               power = end call, both = help.
@@ -26,7 +27,8 @@ import java.util.Calendar
 object Brain {
     private const val TAG = "EzBrain"
     private const val CONTACTS_MAX_AGE_MS = 10 * 60 * 1000L
-    private const val RING_REPEAT_MS = 6000L
+    private const val RING_PAUSE_MS = 2000L
+    private const val RING_SAFETY_MS = 12000L
 
     lateinit var app: Context
         private set
@@ -136,8 +138,11 @@ object Brain {
     /** The guardian service calls this when the power button turns the screen off. */
     fun onPowerPressed() {
         when (CallMonitor.state) {
-            // While ringing every button answers (Android doesn't say which one was pressed).
-            CallMonitor.State.RINGING -> answer()
+            CallMonitor.State.RINGING -> {
+                lastPowerAt = SystemClock.elapsedRealtime()
+                handler.removeCallbacks(pendingAnswer)
+                reject()
+            }
             CallMonitor.State.IN_CALL -> if (prefs.powerEndsCall) hangUp()
             // Wait until the screen is back on: Android mutes speech while the screen is off.
             CallMonitor.State.IDLE -> handler.postDelayed({ sayTime() }, 1000)
@@ -217,10 +222,20 @@ object Brain {
 
     private var lastAnswerAt = 0L
 
-    /** A volume button was pressed while a call rings (from [EzInCallService]). Either button answers. */
+    private var lastPowerAt = 0L
+    private val pendingAnswer = Runnable {
+        // Android reports the power button here too, then turns the screen off a moment later.
+        // If that happened, it was power (reject, handled in onPowerPressed); otherwise a volume button.
+        if (SystemClock.elapsedRealtime() - lastPowerAt > 1500 && CallMonitor.state == CallMonitor.State.RINGING) {
+            Tones.short()
+            answer()
+        }
+    }
+
+    /** A button was pressed while a call rings (from [EzInCallService]). Top or bottom answers. */
     fun onButtonWhileRinging() {
-        Tones.short()
-        answer()
+        handler.removeCallbacks(pendingAnswer)
+        handler.postDelayed(pendingAnswer, 800)
     }
 
     fun answer() {
@@ -315,11 +330,31 @@ object Brain {
 
     // ---- Reacting to calls starting and ending ----
 
+    private var announcementsMade = 0
+
+    /** Says "Video call from Gagan" (plus, the first time, which buttons to press), waits 2 seconds, repeats. */
     private val ringAnnouncer = object : Runnable {
         override fun run() {
             if (CallMonitor.state != CallMonitor.State.RINGING) return
-            announceIncoming()
-            handler.postDelayed(this, RING_REPEAT_MS)
+            handler.removeCallbacks(this)
+            // Keep the ringtone muted every time, in case WhatsApp restarted it.
+            volume.silenceRing()
+            val first = announcementsMade == 0
+            announcementsMade++
+            speaker.say({
+                val who = phrase(
+                    if (CallMonitor.isVideo) Phrase.INCOMING_VIDEO else Phrase.INCOMING,
+                    callerOrSomeone(),
+                )
+                if (first) who + " " + phrase(Phrase.HELP_RINGING) else who
+            }) {
+                if (CallMonitor.state == CallMonitor.State.RINGING) {
+                    handler.removeCallbacks(this)
+                    handler.postDelayed(this, RING_PAUSE_MS)
+                }
+            }
+            // If the voice never reports that it finished, still repeat.
+            handler.postDelayed(this, RING_SAFETY_MS)
         }
     }
 
@@ -346,6 +381,7 @@ object Brain {
                     handler.removeCallbacks(ringAnnouncer)
                     // Only the spoken announcement should be heard, not the ringtone.
                     volume.silenceRing()
+                    announcementsMade = 0
                     handler.postDelayed(ringAnnouncer, 800)
                 }
 
@@ -353,7 +389,7 @@ object Brain {
                     stopRingAnnouncements()
                     frontCamera = true
                     if (prefs.autoSpeaker) {
-                        for (delay in longArrayOf(2000, 5000)) {
+                        for (delay in longArrayOf(1500, 3000, 5000, 8000, 12000)) {
                             handler.postDelayed({
                                 if (CallMonitor.state == CallMonitor.State.IN_CALL) {
                                     volume.speakerOn()
