@@ -45,7 +45,7 @@ class SetupActivity : Activity() {
 
         column.addView(header("1. Switch things on"))
         column.addView(button("Allow contacts and calls") {
-            val perms = mutableListOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
+            val perms = mutableListOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.ANSWER_PHONE_CALLS)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) perms += Manifest.permission.POST_NOTIFICATIONS
             requestPermissions(perms.toTypedArray(), 1)
         })
