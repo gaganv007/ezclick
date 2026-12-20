@@ -20,8 +20,31 @@ class VolumeKeeper(context: Context) {
         AudioManager.STREAM_ACCESSIBILITY,
     )
 
+    /**
+     * While a call rings, WhatsApp's ringtone is silenced so only the spoken announcement
+     * ("Call from ...") is heard. It goes back to full volume when the ringing stops.
+     */
+    @Volatile
+    var ringSilenced = false
+        private set
+
+    fun silenceRing() {
+        ringSilenced = true
+        try {
+            am.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not silence ringtone: ${e.message}")
+        }
+    }
+
+    fun restoreRing() {
+        if (!ringSilenced) return
+        ringSilenced = false
+        maxAll()
+    }
+
     fun maxAll() {
-        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+        if (!ringSilenced && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
             try {
                 am.ringerMode = AudioManager.RINGER_MODE_NORMAL
             } catch (e: SecurityException) {
@@ -29,6 +52,7 @@ class VolumeKeeper(context: Context) {
             }
         }
         for (stream in streams) {
+            if (ringSilenced && stream == AudioManager.STREAM_RING) continue
             try {
                 if (am.isStreamMute(stream)) {
                     am.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, 0)
