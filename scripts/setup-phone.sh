@@ -97,6 +97,9 @@ adb shell cmd package set-home-activity "$PKG/.HomeActivity" || true
 say "Turning off phone gestures that could confuse him"
 adb shell settings put secure camera_double_tap_power_gesture_disabled 1 || true
 adb shell settings put global stay_on_while_plugged_in 7 || true
+# The screen must never sleep: a sleeping screen looks like a power press and would end calls.
+adb shell settings put system screen_off_timeout 2147483647 || true
+adb shell settings put secure adaptive_sleep 0 || true
 
 if [ "$OWNER" = 1 ]; then
   say "Giving EzClick full control of the phone (device owner)"
