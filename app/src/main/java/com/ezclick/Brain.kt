@@ -3,6 +3,7 @@ package com.ezclick
 import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.Context
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -36,6 +37,7 @@ object Brain {
         private set
     lateinit var volume: VolumeKeeper
         private set
+    private lateinit var ringWatcher: RingWatcher
 
     private val handler = Handler(Looper.getMainLooper())
     private var initialized = false
@@ -54,6 +56,12 @@ object Brain {
         speaker = Speaker(app, prefs.language, prefs.speechRate)
         volume = VolumeKeeper(app)
         CallMonitor.addListener(::onCallStateChanged)
+        ringWatcher = RingWatcher(app.getSystemService(AudioManager::class.java), handler) {
+            // Any volume button while ringing (Android only lets us see the ringtone stop).
+            Tones.short()
+            answer()
+        }
+        ringWatcher.start()
         initialized = true
         reloadContacts()
     }
@@ -214,12 +222,29 @@ object Brain {
     fun answer() {
         stopRingAnnouncements()
         speaker.stop()
-        val sent = CallMonitor.answerIntent?.let { send(it) } ?: false
+        var sent = CallMonitor.answerIntent?.let { send(it) } ?: false
+        if (!sent) sent = acceptThroughTelecom()
         if (!sent) ButtonService.instance?.screen?.answer()
         // If it is still ringing after a moment, try pressing the screen button as well.
         handler.postDelayed({
             if (CallMonitor.state == CallMonitor.State.RINGING) ButtonService.instance?.screen?.answer()
         }, 2500)
+    }
+
+    /** Android's own "answer the ringing call", which WhatsApp calls also go through. */
+    @Suppress("DEPRECATION")
+    private fun acceptThroughTelecom(): Boolean = try {
+        if (app.checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            app.getSystemService(android.telecom.TelecomManager::class.java).acceptRingingCall()
+            true
+        } else {
+            false
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "Telecom answer failed: ${e.message}")
+        false
     }
 
     fun reject() {
@@ -302,7 +327,9 @@ object Brain {
                     GuardianService.instance?.wakeScreen()
                     frontCamera = true
                     handler.removeCallbacks(ringAnnouncer)
-                    volume.silenceRing()
+                    // Mute only once WhatsApp's ringtone is already playing, so it doesn't skip it:
+                    // the ringtone stopping is how we notice a button press (see RingWatcher).
+                    if (ringWatcher.ringtonePlaying) volume.silenceRing()
                     handler.postDelayed(ringAnnouncer, 800)
                 }
 
