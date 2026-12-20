@@ -64,7 +64,7 @@ object Kiosk {
         }
 
         // Permissions for us and for WhatsApp, so no pop-up ever asks the blind user anything.
-        val ours = mutableListOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
+        val ours = mutableListOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.ANSWER_PHONE_CALLS)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ours += Manifest.permission.POST_NOTIFICATIONS
         for (p in ours) grant(dpm, admin, context.packageName, p)
         val whatsapp = mutableListOf(
