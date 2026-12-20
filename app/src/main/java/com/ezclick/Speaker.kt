@@ -2,7 +2,10 @@ package com.ezclick
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 
 /** Talks to the user with the phone's text-to-speech voice. */
@@ -14,7 +17,9 @@ class Speaker(context: Context, initialLanguage: String, private var rate: Float
     @Volatile
     private var ready = false
     private var wantedLanguage = initialLanguage
-    private var pending: (() -> String)? = null
+    private var pending: Pair<() -> String, (() -> Unit)?>? = null
+    private val main = Handler(Looper.getMainLooper())
+    private val doneCallbacks = HashMap<String, () -> Unit>()
 
     /** Language actually being spoken. Falls back to English if the voice is missing. */
     @Volatile
@@ -40,7 +45,15 @@ class Speaker(context: Context, initialLanguage: String, private var rate: Float
         tts.setSpeechRate(rate)
         applyLanguage(wantedLanguage)
         ready = true
-        pending?.let { pending = null; speakNow(it()) }
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) = finished(utteranceId)
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) = finished(utteranceId)
+            override fun onStop(utteranceId: String?, interrupted: Boolean) = finished(utteranceId)
+        })
+        pending?.let { (text, done) -> pending = null; speakNow(text(), done) }
     }
 
     fun setLanguage(code: String) {
@@ -68,18 +81,28 @@ class Speaker(context: Context, initialLanguage: String, private var rate: Float
     }
 
     /** Speak text. The text is built only once the voice is ready, so it uses the right language. */
-    fun say(text: () -> String) {
+    fun say(text: () -> String) = say(text, null)
+
+    /** Speak, then run [onDone] (on the main thread) when the sentence has finished or was cut off. */
+    fun say(text: () -> String, onDone: (() -> Unit)?) {
         if (!ready) {
-            pending = text
+            pending = text to onDone
             return
         }
-        speakNow(text())
+        speakNow(text(), onDone)
     }
 
     fun say(text: String) = say { text }
 
-    private fun speakNow(text: String) {
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ez-${System.nanoTime()}")
+    private fun speakNow(text: String, onDone: (() -> Unit)?) {
+        val id = "ez-${System.nanoTime()}"
+        if (onDone != null) synchronized(doneCallbacks) { doneCallbacks[id] = onDone }
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+    }
+
+    private fun finished(id: String?) {
+        val cb = synchronized(doneCallbacks) { doneCallbacks.remove(id ?: return) } ?: return
+        main.post(cb)
     }
 
     fun stop() {
