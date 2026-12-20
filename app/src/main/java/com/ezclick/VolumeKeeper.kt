@@ -52,7 +52,9 @@ class VolumeKeeper(context: Context) {
             }
         }
         for (stream in streams) {
-            if (ringSilenced && stream == AudioManager.STREAM_RING) continue
+            // On many phones the system and notification sounds share the ringtone's volume,
+            // so leave all three alone while the ringtone is silenced.
+            if (ringSilenced && stream in RING_LINKED) continue
             try {
                 if (am.isStreamMute(stream)) {
                     am.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, 0)
@@ -96,5 +98,8 @@ class VolumeKeeper(context: Context) {
 
     companion object {
         private const val TAG = "EzVolume"
+        private val RING_LINKED = setOf(
+            AudioManager.STREAM_RING, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION,
+        )
     }
 }
