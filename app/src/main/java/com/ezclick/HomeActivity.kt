@@ -133,7 +133,7 @@ class HomeActivity : Activity() {
             CallMonitor.state == CallMonitor.State.IN_CALL -> {
                 statusView.text = "In call"
                 nameView.text = name
-                helpView.text = "Top: switch camera   Hold top: camera on/off\nHold bottom or power: end call"
+                helpView.text = "Top: switch camera\nHold bottom or power: end call"
             }
 
             else -> {
