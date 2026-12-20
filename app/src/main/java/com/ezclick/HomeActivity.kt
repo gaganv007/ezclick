@@ -127,7 +127,7 @@ class HomeActivity : Activity() {
             CallMonitor.state == CallMonitor.State.RINGING -> {
                 statusView.text = "Ringing"
                 nameView.text = name
-                helpView.text = "Any button: answer"
+                helpView.text = "Top or bottom: answer\nPower: reject"
             }
 
             CallMonitor.state == CallMonitor.State.IN_CALL -> {
