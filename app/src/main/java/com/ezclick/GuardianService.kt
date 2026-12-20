@@ -29,7 +29,7 @@ class GuardianService : Service() {
         private const val TAG = "EzGuardian"
         private const val CHANNEL_ID = "guardian"
         private const val NOTIFICATION_ID = 1
-        private const val TICK_MS = 2000L
+        private const val TICK_MS = 1000L
 
         @Volatile
         var instance: GuardianService? = null
