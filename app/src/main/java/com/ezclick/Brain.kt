@@ -187,6 +187,7 @@ object Brain {
             return
         }
         if (!WhatsAppCaller.isInstalled(app)) {
+            Log.w(TAG, "WhatsApp not found on the phone")
             say(Phrase.NO_WHATSAPP)
             return
         }
@@ -195,6 +196,7 @@ object Brain {
         // Give the voice time to finish before WhatsApp starts its own sounds.
         handler.postDelayed({
             if (!WhatsAppCaller.call(app, contact, video)) {
+                Log.w(TAG, "WhatsApp refused to start the call (see EzCaller log)")
                 say(Phrase.NO_WHATSAPP)
                 return@postDelayed
             }
