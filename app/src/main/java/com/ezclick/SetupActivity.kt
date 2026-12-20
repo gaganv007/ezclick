@@ -49,6 +49,7 @@ class SetupActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) perms += Manifest.permission.POST_NOTIFICATIONS
             requestPermissions(perms.toTypedArray(), 1)
         })
+        column.addView(button("Make EzClick the phone's calling app (needed to answer)") { askDialerRole() })
         column.addView(button("Turn on \"EzClick buttons\" (Accessibility)") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
@@ -140,6 +141,7 @@ class SetupActivity : Activity() {
         val lines = listOf(
             "Contacts allowed" to (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED),
             "Calls allowed (needed for WhatsApp)" to (checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED),
+            "Calling app (needed to answer with buttons)" to isDialer(),
             "Buttons (accessibility) on" to (ButtonService.instance != null),
             "Call watcher (notification access) on" to (CallNotificationListener.instance != null),
             "Battery: never stopped" to pm.isIgnoringBatteryOptimizations(packageName),
@@ -154,6 +156,18 @@ class SetupActivity : Activity() {
             text.append("\n\nThe voice for this language is missing. Open Settings > System > Languages > Text-to-speech > Google > Install voice data.")
         }
         statusView.text = text
+    }
+
+    private fun isDialer(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val rm = getSystemService(android.app.role.RoleManager::class.java)
+        return rm.isRoleHeld(android.app.role.RoleManager.ROLE_DIALER)
+    }
+
+    private fun askDialerRole() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val rm = getSystemService(android.app.role.RoleManager::class.java)
+        startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_DIALER), 2)
     }
 
     @SuppressLint("BatteryLife")
