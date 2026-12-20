@@ -26,7 +26,7 @@ import java.util.Calendar
 object Brain {
     private const val TAG = "EzBrain"
     private const val CONTACTS_MAX_AGE_MS = 10 * 60 * 1000L
-    private const val RING_REPEAT_MS = 8000L
+    private const val RING_REPEAT_MS = 6000L
 
     lateinit var app: Context
         private set
@@ -288,6 +288,7 @@ object Brain {
 
     private fun stopRingAnnouncements() {
         handler.removeCallbacks(ringAnnouncer)
+        volume.restoreRing()
     }
 
     private fun callerOrSomeone(): String =
@@ -300,8 +301,9 @@ object Brain {
                 CallMonitor.State.RINGING -> {
                     GuardianService.instance?.wakeScreen()
                     frontCamera = true
-                    stopRingAnnouncements()
-                    handler.postDelayed(ringAnnouncer, 1200)
+                    handler.removeCallbacks(ringAnnouncer)
+                    volume.silenceRing()
+                    handler.postDelayed(ringAnnouncer, 800)
                 }
 
                 CallMonitor.State.IN_CALL -> {
