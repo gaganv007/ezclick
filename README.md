@@ -18,15 +18,16 @@ No SIM card is needed. Everything goes through WhatsApp over Wi-Fi.
 | No call | Hold top | **Video call** that person |
 | No call | Hold bottom | **Voice call** that person |
 | No call | Power | **Say the time** |
-| Call ringing | Any button | **Answer** (while ringing, Android only tells the app that a button was pressed, not which one) |
+| Call ringing | Top or bottom | **Answer** |
+| Call ringing | Power | Reject |
 | In a call | Top | **Switch front / back camera** (the phone says which) |
 | In a call | Hold top | Camera on / off |
 | In a call | Bottom | Say who he is talking to |
 | In a call | Hold bottom, or Power | **End the call** |
 | Any time | Both together | Speak the help for that moment |
 
-Every press beeps, so he knows it was felt. While a call rings, the phone keeps saying
-who is calling. All volumes are forced to maximum all the time, and the loudspeaker is
+Every press beeps, so he knows it was felt. While a call rings, the ringtone is muted and the
+phone keeps saying who is calling and whether it is a voice or video call, with a 2-second pause. All volumes are forced to maximum all the time, and the loudspeaker is
 turned on in every call.
 
 ## How it works
