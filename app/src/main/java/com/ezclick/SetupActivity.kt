@@ -99,7 +99,9 @@ class SetupActivity : Activity() {
         })
         column.addView(button("Say the button help") { Brain.say(Phrase.HELP_IDLE) })
         column.addView(button("Say the time") { Brain.sayTime() })
-        column.addView(button("Video call the chosen person") { Brain.startCall(video = true) })
+        column.addView(button("Video call the chosen person (${Brain.currentContact()?.name ?: "nobody"})") {
+            Brain.startCall(video = true)
+        })
 
         column.addView(header("5. Full phone lock (kiosk)"))
         column.addView(button("Lock phone to EzClick + WhatsApp") {
