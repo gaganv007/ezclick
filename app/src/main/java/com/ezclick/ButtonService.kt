@@ -37,7 +37,13 @@ class ButtonService : AccessibilityService() {
         GuardianService.start(this)
     }
 
-    override fun onKeyEvent(event: KeyEvent): Boolean = buttons?.onKey(event) ?: false
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        val handled = buttons?.onKey(event) ?: false
+        if (handled) {
+            android.util.Log.d("EzButtons", "key=${event.keyCode} action=${event.action} state=${CallMonitor.state}")
+        }
+        return handled
+    }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
