@@ -202,6 +202,12 @@ object CallMonitor {
             }
         }
 
+        // WhatsApp names its answer button "Video" for video calls. If the call is ringing and
+        // we found a decline button but no answer button, the other button is "answer".
+        if (callType == CALL_TYPE_INCOMING && answer == null) {
+            answer = n.actions?.firstOrNull { it.actionIntent != null && it.actionIntent != decline }?.actionIntent
+        }
+
         val ongoing = (n.flags and Notification.FLAG_ONGOING_EVENT) != 0
         val isCallCategory = n.category == Notification.CATEGORY_CALL
         val looksLikeCall = callType == CALL_TYPE_INCOMING || callType == CALL_TYPE_ONGOING ||
