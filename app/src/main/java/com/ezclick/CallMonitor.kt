@@ -124,15 +124,39 @@ object CallMonitor {
         }
     }
 
-    /** Called every couple of seconds by the guardian service. */
+    /** True once WhatsApp's call audio has started for the current call. */
+    private var audioSeenThisCall = false
+    private var quietPolls = 0
+
+    /** Called every second by the guardian service. */
     fun poll() {
         val audioBusy = Brain.volume.audioInCall()
+        if (audioBusy) {
+            quietPolls = 0
+            if (state == State.IN_CALL) audioSeenThisCall = true
+        } else {
+            quietPolls++
+        }
         if (state == State.IDLE && audioBusy) {
             setState(State.IN_CALL)
+            audioSeenThisCall = true
+        } else if (state == State.IN_CALL && audioSeenThisCall && quietPolls >= 2) {
+            // The call audio was on and has now stopped: the call is over, even if
+            // WhatsApp hasn't removed its notification yet.
+            endCall()
         } else if (state == State.IN_CALL && !audioBusy && activeKey == null &&
             SystemClock.elapsedRealtime() >= outgoingUntil
         ) {
             recheck()
+        }
+    }
+
+    /** We just ended the call ourselves: go back to idle as soon as the call audio stops. */
+    fun endedByUs() {
+        for (delay in longArrayOf(800, 1600, 2600)) {
+            main.postDelayed({
+                if (state != State.IDLE && !Brain.volume.audioInCall()) endCall()
+            }, delay)
         }
     }
 
@@ -141,6 +165,8 @@ object CallMonitor {
         declineIntent = null
         hangUpIntent = null
         outgoingUntil = 0
+        audioSeenThisCall = false
+        activeKey = null
         setState(State.IDLE)
     }
 
