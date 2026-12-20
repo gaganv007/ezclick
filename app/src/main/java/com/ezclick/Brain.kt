@@ -20,8 +20,7 @@ import java.util.Calendar
  *               power = say the time.
  * Ringing:      top or bottom = answer, power = reject. The caller's name and the call
  *               type are repeated with a 2-second pause until the call is answered.
- * During call:  top = switch front/back camera, hold top = camera on/off,
- *               bottom = say who you're talking to, hold bottom = end call,
+ * During call:  top = switch front/back camera, hold bottom = end call,
  *               power = end call, both = help.
  */
 object Brain {
@@ -128,8 +127,8 @@ object Brain {
     private fun onCallButton(action: ButtonAction) {
         when (action) {
             ButtonAction.UP_SHORT -> flipCamera()
-            ButtonAction.UP_LONG -> toggleVideo()
-            ButtonAction.DOWN_SHORT -> say(Phrase.IN_CALL_WITH, callerOrSomeone())
+            ButtonAction.UP_LONG -> flipCamera()
+            ButtonAction.DOWN_SHORT -> Unit
             ButtonAction.DOWN_LONG -> hangUp()
             ButtonAction.BOTH -> say(Phrase.HELP_CALL)
         }
