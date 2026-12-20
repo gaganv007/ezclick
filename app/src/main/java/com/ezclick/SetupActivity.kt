@@ -44,8 +44,8 @@ class SetupActivity : Activity() {
         column.addView(statusView)
 
         column.addView(header("1. Switch things on"))
-        column.addView(button("Allow contacts") {
-            val perms = mutableListOf(Manifest.permission.READ_CONTACTS)
+        column.addView(button("Allow contacts and calls") {
+            val perms = mutableListOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) perms += Manifest.permission.POST_NOTIFICATIONS
             requestPermissions(perms.toTypedArray(), 1)
         })
@@ -139,6 +139,7 @@ class SetupActivity : Activity() {
         val pm = getSystemService(PowerManager::class.java)
         val lines = listOf(
             "Contacts allowed" to (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED),
+            "Calls allowed (needed for WhatsApp)" to (checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED),
             "Buttons (accessibility) on" to (ButtonService.instance != null),
             "Call watcher (notification access) on" to (CallNotificationListener.instance != null),
             "Battery: never stopped" to pm.isIgnoringBatteryOptimizations(packageName),
