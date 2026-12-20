@@ -34,15 +34,18 @@ class WhatsAppScreen(
         Regex("^(decline|reject|decline call)$", RegexOption.IGNORE_CASE),
     )
     private val endCall = Target(
-        listOf("end_call_btn", "end_call_button", "footer_end_call", "end_call", "hangup"),
+        listOf("end_call_button", "end_call_btn", "footer_end_call", "end_call", "hangup"),
         Regex("^(end call|end|hang up|leave call|leave)$", RegexOption.IGNORE_CASE),
     )
     private val switchCamera = Target(
-        listOf("camera_switch", "switch_camera", "flip_camera", "camera_flip"),
+        listOf(
+            "camera_switch_btn", "calling_camera_switch_wds_button",
+            "camera_switch", "switch_camera", "flip_camera", "camera_flip",
+        ),
         Regex("(switch|flip) camera|camera (switch|flip)", RegexOption.IGNORE_CASE),
     )
     private val toggleVideo = Target(
-        listOf("toggle_video", "video_btn", "camera_btn", "video_button"),
+        listOf("camera_button", "toggle_video", "video_btn", "camera_btn", "video_button"),
         Regex(
             "^(turn (on|off) (camera|video)|(camera|video)( (on|off))?|turn (camera|video) (on|off))$",
             RegexOption.IGNORE_CASE,
@@ -149,7 +152,12 @@ class WhatsAppScreen(
     // ---- Pressing things ----
 
     private fun clickTarget(target: Target): Boolean {
-        val node = find(target) ?: return false
+        val node = find(target)
+        if (node == null) {
+            Log.i(TAG, "Not on screen: ${target.ids.firstOrNull()}")
+            return false
+        }
+        Log.i(TAG, "Pressing ${node.viewIdResourceName ?: node.contentDescription}")
         return click(node)
     }
 
