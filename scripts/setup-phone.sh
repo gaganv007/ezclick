@@ -62,6 +62,7 @@ adb install -r -g "$APK"
 say "Giving permissions"
 adb shell pm grant "$PKG" android.permission.READ_CONTACTS || true
 adb shell pm grant "$PKG" android.permission.CALL_PHONE || true
+adb shell pm grant "$PKG" android.permission.ANSWER_PHONE_CALLS || true
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell appops set "$PKG" ACCESS_RESTRICTED_SETTINGS allow 2>/dev/null || true
 
