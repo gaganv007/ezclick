@@ -3,7 +3,6 @@ package com.ezclick
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
-import android.os.Build
 import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
@@ -57,9 +56,8 @@ class RingWatcher(
 
     private fun isRingtone(c: AudioPlaybackConfiguration): Boolean {
         val usage = c.audioAttributes.usage
-        val isRingUsage = usage == AudioAttributes.USAGE_NOTIFICATION_RINGTONE
-        if (!isRingUsage) return false
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) c.isActive else true
+        // The callback only lists players that are playing right now.
+        return usage == AudioAttributes.USAGE_NOTIFICATION_RINGTONE
     }
 
     companion object {
