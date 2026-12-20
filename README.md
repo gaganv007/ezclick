@@ -18,8 +18,7 @@ No SIM card is needed. Everything goes through WhatsApp over Wi-Fi.
 | No call | Hold top | **Video call** that person |
 | No call | Hold bottom | **Voice call** that person |
 | No call | Power | **Say the time** |
-| Call ringing | Either volume button | **Answer** (while ringing, Android only lets the app see that a volume button was pressed, not which one) |
-| Call ringing | Power | Reject |
+| Call ringing | Any button | **Answer** (while ringing, Android only tells the app that a button was pressed, not which one) |
 | In a call | Top | **Switch front / back camera** (the phone says which) |
 | In a call | Hold top | Camera on / off |
 | In a call | Bottom | Say who he is talking to |
