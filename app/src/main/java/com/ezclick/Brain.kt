@@ -322,11 +322,15 @@ object Brain {
                     stopRingAnnouncements()
                     volume.clearSpeaker()
                     if (old != CallMonitor.State.IDLE) say(Phrase.CALL_ENDED)
-                    handler.postDelayed({
-                        if (CallMonitor.state == CallMonitor.State.IDLE) {
-                            ButtonService.instance?.goHome() ?: HomeActivity.bringToFront(app)
-                        }
-                    }, 1500)
+                    // Open EzClick itself (not just "home", which may be another launcher).
+                    // Tried twice, in case WhatsApp is still closing its call screen the first time.
+                    for (delay in longArrayOf(1500, 4000)) {
+                        handler.postDelayed({
+                            if (CallMonitor.state == CallMonitor.State.IDLE) {
+                                HomeActivity.bringToFront(ButtonService.instance ?: app)
+                            }
+                        }, delay)
+                    }
                 }
             }
             notifyChanged()
