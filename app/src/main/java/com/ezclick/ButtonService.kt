@@ -22,6 +22,7 @@ class ButtonService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var buttons: ButtonInterpreter? = null
+    private var keepAwake: KeepAwake? = null
 
     lateinit var screen: WhatsAppScreen
         private set
@@ -32,6 +33,7 @@ class ButtonService : AccessibilityService() {
         screen = WhatsAppScreen(this, handler)
         buttons = ButtonInterpreter(handler) { Brain.onButton(it) }
         instance = this
+        keepAwake = KeepAwake(this).also { if (Brain.prefs.keepScreenOn) it.start() }
         GuardianService.start(this)
     }
 
@@ -50,11 +52,13 @@ class ButtonService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         instance = null
+        keepAwake?.stop()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         instance = null
+        keepAwake?.stop()
         super.onDestroy()
     }
 
