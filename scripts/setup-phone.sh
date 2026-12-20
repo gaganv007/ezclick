@@ -78,6 +78,9 @@ fi
 adb shell settings put secure enabled_accessibility_services "$NEW"
 adb shell settings put secure accessibility_enabled 1
 
+say "Making EzClick the calling app (so a volume button can answer WhatsApp calls)"
+adb shell cmd role add-role-holder android.app.role.DIALER "$PKG" 0 || warn "Use 'Make EzClick the phone's calling app' on the setup screen."
+
 say "Switching on the call watcher (notification access)"
 adb shell cmd notification allow_listener "$LISTENER"
 
