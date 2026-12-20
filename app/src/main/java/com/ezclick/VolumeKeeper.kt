@@ -32,6 +32,8 @@ class VolumeKeeper(context: Context) {
         ringSilenced = true
         try {
             am.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0)
+            // Belt and braces: also turn the ringtone volume all the way down.
+            am.setStreamVolume(AudioManager.STREAM_RING, am.getStreamMinVolume(AudioManager.STREAM_RING), 0)
         } catch (e: Exception) {
             Log.w(TAG, "Could not silence ringtone: ${e.message}")
         }
