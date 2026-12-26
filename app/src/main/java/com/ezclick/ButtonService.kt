@@ -27,11 +27,16 @@ class ButtonService : AccessibilityService() {
     lateinit var screen: WhatsAppScreen
         private set
 
+    /** The touch lock layer (see [TouchShield]). */
+    var shield: TouchShield? = null
+        private set
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         Brain.init(this)
         screen = WhatsAppScreen(this, handler)
         buttons = ButtonInterpreter(handler) { Brain.onButton(it) }
+        shield = TouchShield(this, handler).also { it.update() }
         instance = this
         keepAwake = KeepAwake(this).also { if (Brain.prefs.keepScreenOn) it.start() }
         GuardianService.start(this)
@@ -59,12 +64,14 @@ class ButtonService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         instance = null
         keepAwake?.stop()
+        shield?.remove()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         instance = null
         keepAwake?.stop()
+        shield?.remove()
         super.onDestroy()
     }
 
