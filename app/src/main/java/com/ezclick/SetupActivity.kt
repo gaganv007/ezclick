@@ -56,6 +56,9 @@ class SetupActivity : Activity() {
         column.addView(button("Turn on \"EzClick call watcher\" (Notification access)") {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
+        column.addView(button("Choose the home app (EzClick, or Motorola for normal use)") {
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+        })
         column.addView(button("Never stop EzClick (battery)") { askBatteryExemption() })
 
         column.addView(header("2. Language he understands"))
