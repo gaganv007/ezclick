@@ -16,7 +16,8 @@ import java.util.Calendar
  * going on, or not happening.
  *
  * No call:      top = next person (back to the first after the last),
- *               bottom = voice call to that person, both = help, power = say the time.
+ *               bottom = asks "should I call <name>?", bottom again = voice call,
+ *               both = help, power = say the time.
  * Ringing:      top or bottom = answer (voice or video, whichever is coming). Power does
  *               nothing. The caller's name and the call type are repeated with a 2-second
  *               pause until the call is answered.
@@ -27,6 +28,7 @@ import java.util.Calendar
 object Brain {
     private const val TAG = "EzBrain"
     private const val CONTACTS_MAX_AGE_MS = 10 * 60 * 1000L
+    private const val CONFIRM_CALL_MS = 10 * 1000L
     private const val RING_PAUSE_MS = 2000L
     private const val RING_SAFETY_MS = 12000L
 
@@ -138,10 +140,16 @@ object Brain {
         }
     }
 
+    /** The person we just asked "should I call?" about, and until when a second press means yes. */
+    private var confirmContact: WaContact? = null
+    private var confirmUntil = 0L
+
     private fun onIdleButton(action: ButtonAction) {
+        // Any press other than bottom drops the question.
+        if (action != ButtonAction.DOWN_SHORT && action != ButtonAction.DOWN_LONG) confirmContact = null
         when (action) {
             ButtonAction.UP_SHORT, ButtonAction.UP_LONG -> moveSelection(+1)
-            ButtonAction.DOWN_SHORT, ButtonAction.DOWN_LONG -> startCall(video = false)
+            ButtonAction.DOWN_SHORT, ButtonAction.DOWN_LONG -> confirmThenCall()
             ButtonAction.BOTH -> say(Phrase.HELP_IDLE)
             ButtonAction.BOTH_LONG -> Unit
         }
@@ -169,6 +177,7 @@ object Brain {
 
     /** The guardian service calls this when the power button turns the screen off. */
     fun onPowerPressed() {
+        confirmContact = null
         when (CallMonitor.state) {
             // Power does not reject. It only must not count as "answer" (see pendingAnswer).
             CallMonitor.State.RINGING -> {
@@ -221,6 +230,22 @@ object Brain {
 
     /** The call we announced but have not handed to WhatsApp yet. Ending the call cancels it. */
     private var pendingCall: Runnable? = null
+
+    /** First press asks "should I call <name>?". A second press within 10 seconds calls. */
+    private fun confirmThenCall() {
+        ensureContacts()
+        val contact = currentContact()
+        val confirmed = contact != null && contact == confirmContact &&
+            SystemClock.elapsedRealtime() < confirmUntil
+        if (contact == null || confirmed) {
+            confirmContact = null
+            startCall(video = false) // Also says so when there is nobody to call.
+            return
+        }
+        confirmContact = contact
+        confirmUntil = SystemClock.elapsedRealtime() + CONFIRM_CALL_MS
+        say(Phrase.CONFIRM_CALL, contact.name)
+    }
 
     fun startCall(video: Boolean) {
         ensureContacts()
@@ -408,6 +433,7 @@ object Brain {
         CallMonitor.callerName?.takeIf { it.isNotBlank() } ?: phrase(Phrase.UNKNOWN_CALLER)
 
     private fun onCallStateChanged(old: CallMonitor.State, new: CallMonitor.State) {
+        confirmContact = null
         if (old == CallMonitor.State.IDLE) {
             callFromEz = PhoneMode.wasEzClickJustNow(app)
             if (!callFromEz) volume.saveVolumes()
