@@ -127,7 +127,7 @@ class HomeActivity : Activity() {
             CallMonitor.state == CallMonitor.State.RINGING -> {
                 statusView.text = "Ringing"
                 nameView.text = name
-                helpView.text = "Top or bottom: answer\nPower: reject"
+                helpView.text = "Top or bottom: answer"
             }
 
             CallMonitor.state == CallMonitor.State.IN_CALL -> {
@@ -138,9 +138,10 @@ class HomeActivity : Activity() {
 
             else -> {
                 val contact = Brain.currentContact()
-                statusView.text = "Ready  (${Brain.prefs.selectedIndex + 1} of ${Brain.contactCount()})"
+                val touch = if (Brain.prefs.touchLock) "   Touch locked" else ""
+                statusView.text = "Ready  (${Brain.prefs.selectedIndex + 1} of ${Brain.contactCount()})$touch"
                 nameView.text = contact?.name ?: "No WhatsApp contacts"
-                helpView.text = "Top / bottom: choose person\nHold top: video call   Hold bottom: voice call\nPower: say the time   Both together: help"
+                helpView.text = "Top: next person   Bottom: call\nPower: say the time   Both together: help\nHold both 3 seconds: touch on / off"
             }
         }
     }
