@@ -6,7 +6,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.util.Log
 
-/** Keeps every volume at maximum, and can switch calls to the loudspeaker. */
+/** Puts every volume at maximum, and can switch calls to the loudspeaker. */
 class VolumeKeeper(context: Context) {
     private val am = context.getSystemService(AudioManager::class.java)
 
@@ -45,6 +45,30 @@ class VolumeKeeper(context: Context) {
         maxAll()
     }
 
+    /** The family's own volumes, remembered while a call borrows full volume. */
+    private var savedVolumes: Map<Int, Int>? = null
+
+    fun saveVolumes() {
+        if (savedVolumes != null) return
+        savedVolumes = streams.associateWith { am.getStreamVolume(it) }
+    }
+
+    fun forgetSavedVolumes() {
+        savedVolumes = null
+    }
+
+    fun restoreSavedVolumes() {
+        val saved = savedVolumes ?: return
+        savedVolumes = null
+        for ((stream, level) in saved) {
+            try {
+                am.setStreamVolume(stream, level, 0)
+            } catch (e: Exception) {
+                // Some streams are locked on some phones. Keep going with the rest.
+            }
+        }
+    }
+
     fun maxAll() {
         if (!ringSilenced && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
             try {
@@ -74,6 +98,15 @@ class VolumeKeeper(context: Context) {
     /** True while WhatsApp (or any app) has a call going. */
     fun audioInCall(): Boolean =
         am.mode == AudioManager.MODE_IN_COMMUNICATION || am.mode == AudioManager.MODE_IN_CALL
+
+    /** True when call sound already goes to the loudspeaker. */
+    @Suppress("DEPRECATION")
+    fun isSpeakerOn(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            am.communicationDevice?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+        } else {
+            am.isSpeakerphoneOn
+        }
 
     @Suppress("DEPRECATION")
     fun speakerOn() {
