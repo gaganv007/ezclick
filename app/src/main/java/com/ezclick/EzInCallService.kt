@@ -76,12 +76,6 @@ class EzInCallService : InCallService() {
         return true
     }
 
-    fun reject(): Boolean {
-        val call = ringingCall() ?: return false
-        call.reject(false, null)
-        return true
-    }
-
     fun hangUp(): Boolean {
         val call = liveCall() ?: return false
         call.disconnect()
