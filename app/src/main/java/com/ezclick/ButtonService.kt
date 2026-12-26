@@ -52,6 +52,11 @@ class ButtonService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
+        if (pkg == "com.android.systemui" &&
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        ) {
+            shield?.onSystemWindowOpened()
+        }
         if (pkg in CallMonitor.WHATSAPP_PACKAGES &&
             event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         ) {
