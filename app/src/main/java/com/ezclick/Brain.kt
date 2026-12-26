@@ -46,8 +46,9 @@ object Brain {
     private var contactsLoadedAt = 0L
     private var frontCamera = true
 
-    /** The home screen sets this so it can redraw when something changes. */
-    var onChanged: (() -> Unit)? = null
+    /** Whether the current (or last) call started while the phone was in EzClick mode. */
+    @Volatile
+    private var callFromEz = true
 
     @Synchronized
     fun init(context: Context) {
@@ -61,6 +62,30 @@ object Brain {
         ringWatcher.start()
         initialized = true
         reloadContacts()
+    }
+
+    // ---- EzClick mode or normal phone ----
+
+    /** True while the phone is his. During a call this stays what it was when the call started. */
+    fun isEzMode(): Boolean =
+        PhoneMode.isEzClick(app) || (CallMonitor.state != CallMonitor.State.IDLE && callFromEz)
+
+    /** Called every second. Full volume in EzClick mode and in every call; otherwise hands off. */
+    fun keepVolume() {
+        val idle = CallMonitor.state == CallMonitor.State.IDLE
+        val ez = isEzMode()
+        if (idle && ez) volume.forgetSavedVolumes()
+        if (ez || !idle) volume.maxAll()
+    }
+
+    /** Called every second. WhatsApp starts voice calls on the earpiece, so put them back on the speaker. */
+    fun keepSpeakerOn() {
+        if (!prefs.autoSpeaker || CallMonitor.state != CallMonitor.State.IN_CALL || !volume.audioInCall()) return
+        val inCall = EzInCallService.instance
+        if (inCall?.isSpeakerOn() ?: volume.isSpeakerOn()) return
+        Log.i(TAG, "Call is not on the loudspeaker, switching")
+        volume.speakerOn()
+        inCall?.speakerOn()
     }
 
     // ---- Speaking ----
@@ -81,7 +106,6 @@ object Brain {
         contacts = ContactsRepo.load(app, prefs.favoritesOnly)
         contactsLoadedAt = SystemClock.elapsedRealtime()
         if (prefs.selectedIndex >= contacts.size) prefs.selectedIndex = 0
-        notifyChanged()
     }
 
     fun contactCount(): Int = contacts.size
@@ -193,7 +217,6 @@ object Brain {
         val next = ((prefs.selectedIndex + delta) % size + size) % size
         prefs.selectedIndex = next
         speaker.say(contacts[next].name)
-        notifyChanged()
     }
 
     /** The call we announced but have not handed to WhatsApp yet. Ending the call cancels it. */
@@ -328,7 +351,6 @@ object Brain {
         prefs.touchLock = on
         ButtonService.instance?.shield?.update()
         say(if (on) Phrase.TOUCH_LOCKED else Phrase.TOUCH_UNLOCKED)
-        notifyChanged()
     }
 
     private fun send(pi: PendingIntent): Boolean = try {
@@ -386,6 +408,10 @@ object Brain {
         CallMonitor.callerName?.takeIf { it.isNotBlank() } ?: phrase(Phrase.UNKNOWN_CALLER)
 
     private fun onCallStateChanged(old: CallMonitor.State, new: CallMonitor.State) {
+        if (old == CallMonitor.State.IDLE) {
+            callFromEz = PhoneMode.wasEzClickJustNow(app)
+            if (!callFromEz) volume.saveVolumes()
+        }
         handler.post {
             volume.maxAll()
             when (new) {
@@ -419,6 +445,13 @@ object Brain {
                     stopRingAnnouncements()
                     volume.clearSpeaker()
                     if (old != CallMonitor.State.IDLE) say(Phrase.CALL_ENDED)
+                    if (!callFromEz) {
+                        // The family was using the phone normally: leave them where they were.
+                        handler.postDelayed({
+                            if (CallMonitor.state == CallMonitor.State.IDLE) volume.restoreSavedVolumes()
+                        }, 3000)
+                        return@post
+                    }
                     // Open EzClick itself (not just "home", which may be another launcher).
                     // Tried twice, in case WhatsApp is still closing its call screen the first time.
                     for (delay in longArrayOf(1500, 4000)) {
@@ -430,11 +463,6 @@ object Brain {
                     }
                 }
             }
-            notifyChanged()
         }
-    }
-
-    private fun notifyChanged() {
-        handler.post { onChanged?.invoke() }
     }
 }
