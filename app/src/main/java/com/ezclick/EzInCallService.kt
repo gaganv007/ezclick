@@ -82,6 +82,10 @@ class EzInCallService : InCallService() {
         return true
     }
 
+    /** Null when Android hasn't told us where the call sound goes. */
+    @Suppress("DEPRECATION")
+    fun isSpeakerOn(): Boolean? = callAudioState?.let { it.route == CallAudioState.ROUTE_SPEAKER }
+
     @Suppress("DEPRECATION")
     fun speakerOn() {
         try {
