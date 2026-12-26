@@ -21,7 +21,7 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("favoritesOnly", false)
         set(v) = sp.edit().putBoolean("favoritesOnly", v).apply()
 
-    /** Pressing the power button ends (or rejects) a call. */
+    /** Pressing the power button ends a call that is going on. */
     var powerEndsCall: Boolean
         get() = sp.getBoolean("powerEndsCall", true)
         set(v) = sp.edit().putBoolean("powerEndsCall", v).apply()
@@ -40,6 +40,11 @@ class Prefs(context: Context) {
     var keepScreenOn: Boolean
         get() = sp.getBoolean("keepScreenOn", true)
         set(v) = sp.edit().putBoolean("keepScreenOn", v).apply()
+
+    /** Block the touchscreen so stray touches do nothing. Off unless the family turns it on. */
+    var touchLock: Boolean
+        get() = sp.getBoolean("touchLock", false)
+        set(v) = sp.edit().putBoolean("touchLock", v).apply()
 
     /** How fast the phone talks. 1.0 is normal. */
     var speechRate: Float
