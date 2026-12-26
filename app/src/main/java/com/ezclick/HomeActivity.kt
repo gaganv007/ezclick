@@ -10,12 +10,11 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
-import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
  * The phone's home screen. Grandfather never needs to touch it: everything is done
- * with the buttons. It shows big text so family members can see what is happening.
+ * with the buttons and spoken aloud, so the screen only says "EzClick".
  *
  * Family: tap the top-left corner 7 times quickly to open the setup screen.
  */
@@ -24,6 +23,17 @@ class HomeActivity : Activity() {
     companion object {
         private const val SECRET_TAPS = 7
         private const val SECRET_WINDOW_MS = 4000L
+
+        /** True while this screen is showing. */
+        @Volatile
+        var isVisible = false
+            private set
+
+        @Volatile
+        private var hiddenAt = 0L
+
+        fun millisSinceHidden(): Long =
+            if (hiddenAt == 0L) Long.MAX_VALUE else SystemClock.elapsedRealtime() - hiddenAt
 
         fun bringToFront(context: Context) {
             try {
@@ -38,12 +48,8 @@ class HomeActivity : Activity() {
         }
     }
 
-    private lateinit var statusView: TextView
-    private lateinit var nameView: TextView
-    private lateinit var helpView: TextView
     private var tapCount = 0
     private var firstTapAt = 0L
-    private val listener: () -> Unit = { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,33 +58,33 @@ class HomeActivity : Activity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
 
-        statusView = text(28f, Color.parseColor("#25D366"), bold = true)
-        nameView = text(56f, Color.WHITE, bold = true)
-        helpView = text(16f, Color.LTGRAY, bold = false)
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        val title = TextView(this).apply {
+            text = getString(R.string.app_name)
+            textSize = 56f
+            setTextColor(Color.WHITE)
+            setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
-            setPadding(48, 48, 48, 48)
-            addView(statusView)
-            addView(nameView)
-            addView(helpView)
         }
-        setContentView(root)
+        setContentView(title)
     }
 
     override fun onResume() {
         super.onResume()
-        Brain.onChanged = listener
         GuardianService.start(this)
         Kiosk.apply(this)
         Kiosk.enterLockTask(this)
-        render()
     }
 
-    override fun onDestroy() {
-        if (Brain.onChanged === listener) Brain.onChanged = null
-        super.onDestroy()
+    override fun onStart() {
+        super.onStart()
+        isVisible = true
+    }
+
+    override fun onStop() {
+        isVisible = false
+        hiddenAt = SystemClock.elapsedRealtime()
+        super.onStop()
     }
 
     @Deprecated("Back does nothing on this phone")
@@ -114,43 +120,4 @@ class HomeActivity : Activity() {
         startActivity(Intent(this, SetupActivity::class.java))
     }
 
-    private fun render() {
-        val notSetUp = ButtonService.instance == null || CallNotificationListener.instance == null
-        val name = CallMonitor.callerName ?: ""
-        when {
-            notSetUp -> {
-                statusView.text = "SETUP NEEDED"
-                nameView.text = "Tap screen"
-                helpView.text = "Buttons and call access are not switched on yet."
-            }
-
-            CallMonitor.state == CallMonitor.State.RINGING -> {
-                statusView.text = "Ringing"
-                nameView.text = name
-                helpView.text = "Top or bottom: answer"
-            }
-
-            CallMonitor.state == CallMonitor.State.IN_CALL -> {
-                statusView.text = "In call"
-                nameView.text = name
-                helpView.text = "Top: switch camera\nHold bottom or power: end call"
-            }
-
-            else -> {
-                val contact = Brain.currentContact()
-                val touch = if (Brain.prefs.touchLock) "   Touch locked" else ""
-                statusView.text = "Ready  (${Brain.prefs.selectedIndex + 1} of ${Brain.contactCount()})$touch"
-                nameView.text = contact?.name ?: "No WhatsApp contacts"
-                helpView.text = "Top: next person   Bottom: call\nPower: say the time   Both together: help\nHold both 3 seconds: touch on / off"
-            }
-        }
-    }
-
-    private fun text(sizeSp: Float, color: Int, bold: Boolean) = TextView(this).apply {
-        textSize = sizeSp
-        setTextColor(color)
-        gravity = Gravity.CENTER
-        if (bold) setTypeface(typeface, Typeface.BOLD)
-        setPadding(0, 24, 0, 24)
-    }
 }
