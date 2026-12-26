@@ -4,7 +4,7 @@ import java.util.Locale
 
 /** Everything the phone says out loud. */
 enum class Phrase {
-    READY, CALLING_VIDEO, CALLING_VOICE, INCOMING, INCOMING_VIDEO, ANSWERING,
+    READY, CONFIRM_CALL, CALLING_VIDEO, CALLING_VOICE, INCOMING, INCOMING_VIDEO, ANSWERING,
     CALL_ENDED, FRONT_CAMERA, BACK_CAMERA, NO_CONTACTS, NO_WHATSAPP,
     HELP_IDLE, HELP_RINGING, HELP_CALL, IN_CALL_WITH, UNKNOWN_CALLER, NOT_SET_UP,
     TIME, TIME_EXACT_HOUR, MORNING, AFTERNOON, EVENING, NIGHT, TOUCH_LOCKED, TOUCH_UNLOCKED,
@@ -31,6 +31,7 @@ object Phrases {
     private val TABLE: Map<String, Map<Phrase, String>> = mapOf(
         "en" to mapOf(
             Phrase.READY to "Phone is ready.",
+            Phrase.CONFIRM_CALL to "Should I call %s? Press the bottom button again to call.",
             Phrase.CALLING_VIDEO to "Video calling %s.",
             Phrase.CALLING_VOICE to "Calling %s.",
             Phrase.INCOMING to "Voice call from %s.",
@@ -41,7 +42,7 @@ object Phrases {
             Phrase.BACK_CAMERA to "Back camera.",
             Phrase.NO_CONTACTS to "No people found.",
             Phrase.NO_WHATSAPP to "WhatsApp is not working.",
-            Phrase.HELP_IDLE to "Press the top button to choose a person. Press the bottom button to call. Press power to hear the time.",
+            Phrase.HELP_IDLE to "Press the top button to choose a person. Press the bottom button two times to call. Press power to hear the time.",
             Phrase.HELP_RINGING to "Press the top or bottom button to answer.",
             Phrase.HELP_CALL to "Press the top button to change the camera. Hold the bottom button, or press power, to end the call.",
             Phrase.IN_CALL_WITH to "Talking with %s.",
@@ -59,6 +60,7 @@ object Phrases {
         ),
         "te" to mapOf(
             Phrase.READY to "ఫోన్ సిద్ధంగా ఉంది.",
+            Phrase.CONFIRM_CALL to "%s కి కాల్ చేయాలా? చేయాలంటే కింద బటన్ మళ్ళీ నొక్కండి.",
             Phrase.CALLING_VIDEO to "%s కి వీడియో కాల్ చేస్తున్నాం.",
             Phrase.CALLING_VOICE to "%s కి కాల్ చేస్తున్నాం.",
             Phrase.INCOMING to "%s నుండి వాయిస్ కాల్ వస్తోంది.",
@@ -69,7 +71,7 @@ object Phrases {
             Phrase.BACK_CAMERA to "వెనుక కెమెరా.",
             Phrase.NO_CONTACTS to "ఎవరూ దొరకలేదు.",
             Phrase.NO_WHATSAPP to "వాట్సాప్ పని చేయడం లేదు.",
-            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన బటన్ నొక్కండి. కాల్ చేయడానికి కింద బటన్ నొక్కండి. సమయం వినడానికి పవర్ బటన్ నొక్కండి.",
+            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన బటన్ నొక్కండి. కాల్ చేయడానికి కింద బటన్ రెండు సార్లు నొక్కండి. సమయం వినడానికి పవర్ బటన్ నొక్కండి.",
             Phrase.HELP_RINGING to "ఎత్తడానికి పైన లేదా కింద బటన్ నొక్కండి.",
             Phrase.HELP_CALL to "కెమెరా మార్చడానికి పైన బటన్ నొక్కండి. కాల్ కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి, లేదా పవర్ బటన్ నొక్కండి.",
             Phrase.IN_CALL_WITH to "%s తో మాట్లాడుతున్నారు.",
