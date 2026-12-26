@@ -15,13 +15,14 @@ import java.util.Calendar
  * Decides what each button press does, depending on whether a call is ringing,
  * going on, or not happening.
  *
- * No call:      top = next person, bottom = previous person,
- *               hold top = video call, hold bottom = voice call, both = help,
- *               power = say the time.
- * Ringing:      top or bottom = answer, power = reject. The caller's name and the call
- *               type are repeated with a 2-second pause until the call is answered.
+ * No call:      top = next person (back to the first after the last),
+ *               bottom = voice call to that person, both = help, power = say the time.
+ * Ringing:      top or bottom = answer (voice or video, whichever is coming). Power does
+ *               nothing. The caller's name and the call type are repeated with a 2-second
+ *               pause until the call is answered.
  * During call:  top = switch front/back camera, hold bottom = end call,
  *               power = end call, both = help.
+ * Any time:     hold top and bottom together for 3 seconds = touch screen lock on/off.
  */
 object Brain {
     private const val TAG = "EzBrain"
@@ -96,8 +97,16 @@ object Brain {
     // ---- Buttons ----
 
     fun onButton(action: ButtonAction) {
-        if (action == ButtonAction.UP_LONG || action == ButtonAction.DOWN_LONG) Tones.long() else Tones.short()
+        if (action == ButtonAction.UP_LONG || action == ButtonAction.DOWN_LONG || action == ButtonAction.BOTH_LONG) {
+            Tones.long()
+        } else {
+            Tones.short()
+        }
         volume.maxAll()
+        if (action == ButtonAction.BOTH_LONG) {
+            toggleTouchLock()
+            return
+        }
         when (CallMonitor.state) {
             CallMonitor.State.IDLE -> onIdleButton(action)
             CallMonitor.State.RINGING -> onRingingButton(action)
@@ -107,20 +116,19 @@ object Brain {
 
     private fun onIdleButton(action: ButtonAction) {
         when (action) {
-            ButtonAction.UP_SHORT -> moveSelection(+1)
-            ButtonAction.DOWN_SHORT -> moveSelection(-1)
-            ButtonAction.UP_LONG -> startCall(video = true)
-            ButtonAction.DOWN_LONG -> startCall(video = false)
+            ButtonAction.UP_SHORT, ButtonAction.UP_LONG -> moveSelection(+1)
+            ButtonAction.DOWN_SHORT, ButtonAction.DOWN_LONG -> startCall(video = false)
             ButtonAction.BOTH -> say(Phrase.HELP_IDLE)
+            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
     private fun onRingingButton(action: ButtonAction) {
         when (action) {
-            ButtonAction.UP_SHORT, ButtonAction.UP_LONG -> answer()
-            ButtonAction.DOWN_SHORT -> announceIncoming()
-            ButtonAction.DOWN_LONG -> reject()
+            ButtonAction.UP_SHORT, ButtonAction.UP_LONG,
+            ButtonAction.DOWN_SHORT, ButtonAction.DOWN_LONG -> answer()
             ButtonAction.BOTH -> say(Phrase.HELP_RINGING)
+            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
@@ -131,16 +139,17 @@ object Brain {
             ButtonAction.DOWN_SHORT -> Unit
             ButtonAction.DOWN_LONG -> hangUp()
             ButtonAction.BOTH -> say(Phrase.HELP_CALL)
+            ButtonAction.BOTH_LONG -> Unit
         }
     }
 
     /** The guardian service calls this when the power button turns the screen off. */
     fun onPowerPressed() {
         when (CallMonitor.state) {
+            // Power does not reject. It only must not count as "answer" (see pendingAnswer).
             CallMonitor.State.RINGING -> {
                 lastPowerAt = SystemClock.elapsedRealtime()
                 handler.removeCallbacks(pendingAnswer)
-                reject()
             }
             CallMonitor.State.IN_CALL -> if (prefs.powerEndsCall) hangUp()
             // Wait until the screen is back on: Android mutes speech while the screen is off.
@@ -187,6 +196,9 @@ object Brain {
         notifyChanged()
     }
 
+    /** The call we announced but have not handed to WhatsApp yet. Ending the call cancels it. */
+    private var pendingCall: Runnable? = null
+
     fun startCall(video: Boolean) {
         ensureContacts()
         val contact = currentContact()
@@ -202,21 +214,26 @@ object Brain {
         say(if (video) Phrase.CALLING_VIDEO else Phrase.CALLING_VOICE, contact.name)
         CallMonitor.markOutgoing(contact.name, video)
         // Give the voice time to finish before WhatsApp starts its own sounds.
-        handler.postDelayed({
+        val launch = Runnable {
+            pendingCall = null
             if (!WhatsAppCaller.call(app, contact, video)) {
                 Log.w(TAG, "WhatsApp refused to start the call (see EzCaller log)")
                 say(Phrase.NO_WHATSAPP)
-                return@postDelayed
+                return@Runnable
             }
             // If WhatsApp shows a chat or a "Start call?" question instead of calling, press call.
             for (delay in longArrayOf(2500, 4500, 7000)) {
                 handler.postDelayed({
-                    if (CallMonitor.activeKey == null && !volume.audioInCall()) {
+                    if (CallMonitor.state == CallMonitor.State.IN_CALL &&
+                        CallMonitor.activeKey == null && !volume.audioInCall()
+                    ) {
                         ButtonService.instance?.screen?.confirmOutgoing(video)
                     }
                 }, delay)
             }
-        }, 2200)
+        }
+        pendingCall = launch
+        handler.postDelayed(launch, 2200)
     }
 
     private var lastAnswerAt = 0L
@@ -224,7 +241,7 @@ object Brain {
     private var lastPowerAt = 0L
     private val pendingAnswer = Runnable {
         // Android reports the power button here too, then turns the screen off a moment later.
-        // If that happened, it was power (reject, handled in onPowerPressed); otherwise a volume button.
+        // If that happened, it was power (which does nothing while ringing); otherwise a volume button.
         if (SystemClock.elapsedRealtime() - lastPowerAt > 1500 && CallMonitor.state == CallMonitor.State.RINGING) {
             Tones.short()
             answer()
@@ -276,16 +293,14 @@ object Brain {
         false
     }
 
-    fun reject() {
-        stopRingAnnouncements()
-        var sent = CallMonitor.declineIntent?.let { send(it) } ?: false
-        if (!sent) sent = EzInCallService.instance?.reject() ?: false
-        if (!sent) ButtonService.instance?.screen?.decline()
-        say(Phrase.REJECTED)
-        CallMonitor.endedByUs()
-    }
-
     fun hangUp() {
+        pendingCall?.let {
+            // WhatsApp hasn't been asked to call yet, so there is nothing to press.
+            handler.removeCallbacks(it)
+            pendingCall = null
+            CallMonitor.endedByUs()
+            return
+        }
         var sent = CallMonitor.hangUpIntent?.let { send(it) } ?: false
         if (!sent) sent = EzInCallService.instance?.hangUp() ?: false
         if (!sent) {
@@ -306,9 +321,14 @@ object Brain {
         }
     }
 
-    private fun toggleVideo() {
-        val screen = ButtonService.instance?.screen ?: return
-        screen.toggleVideo { ok -> if (ok) say(Phrase.CAMERA_ON_OFF) }
+    /** Touch screen lock on or off, from the buttons or the setup screen. */
+    fun toggleTouchLock() = setTouchLock(!prefs.touchLock)
+
+    fun setTouchLock(on: Boolean) {
+        prefs.touchLock = on
+        ButtonService.instance?.shield?.update()
+        say(if (on) Phrase.TOUCH_LOCKED else Phrase.TOUCH_UNLOCKED)
+        notifyChanged()
     }
 
     private fun send(pi: PendingIntent): Boolean = try {
@@ -355,11 +375,6 @@ object Brain {
             // If the voice never reports that it finished, still repeat.
             handler.postDelayed(this, RING_SAFETY_MS)
         }
-    }
-
-    private fun announceIncoming() {
-        volume.maxAll()
-        say(if (CallMonitor.isVideo) Phrase.INCOMING_VIDEO else Phrase.INCOMING, callerOrSomeone())
     }
 
     private fun stopRingAnnouncements() {
