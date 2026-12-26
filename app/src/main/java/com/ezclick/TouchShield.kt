@@ -46,9 +46,11 @@ class TouchShield(
     val isShowing: Boolean
         get() = view != null
 
-    /** Show or hide the layer to match the setting. */
+    private fun locked(): Boolean = Brain.prefs.touchLock && Brain.isEzMode()
+
+    /** Show or hide the layer to match the setting. Never locks while the family uses Motorola's home. */
     fun update() {
-        val wanted = Brain.prefs.touchLock && SystemClock.elapsedRealtime() >= passThroughUntil
+        val wanted = locked() && SystemClock.elapsedRealtime() >= passThroughUntil
         if (wanted) show() else hide()
     }
 
@@ -67,7 +69,7 @@ class TouchShield(
 
     /** If the notification shade opens anyway while touch is locked, close it again. */
     fun onSystemWindowOpened() {
-        if (Brain.prefs.touchLock && Build.VERSION.SDK_INT >= 31) {
+        if (locked() && Build.VERSION.SDK_INT >= 31) {
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
         }
     }
