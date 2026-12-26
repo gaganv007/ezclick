@@ -4,10 +4,10 @@ import java.util.Locale
 
 /** Everything the phone says out loud. */
 enum class Phrase {
-    READY, CALLING_VIDEO, CALLING_VOICE, INCOMING, INCOMING_VIDEO, ANSWERING, REJECTED,
-    CALL_ENDED, FRONT_CAMERA, BACK_CAMERA, CAMERA_ON_OFF, NO_CONTACTS, NO_WHATSAPP,
+    READY, CALLING_VIDEO, CALLING_VOICE, INCOMING, INCOMING_VIDEO, ANSWERING,
+    CALL_ENDED, FRONT_CAMERA, BACK_CAMERA, NO_CONTACTS, NO_WHATSAPP,
     HELP_IDLE, HELP_RINGING, HELP_CALL, IN_CALL_WITH, UNKNOWN_CALLER, NOT_SET_UP,
-    TIME, TIME_EXACT_HOUR, MORNING, AFTERNOON, EVENING, NIGHT,
+    TIME, TIME_EXACT_HOUR, MORNING, AFTERNOON, EVENING, NIGHT, TOUCH_LOCKED, TOUCH_UNLOCKED,
 }
 
 /**
@@ -36,15 +36,13 @@ object Phrases {
             Phrase.INCOMING to "Voice call from %s.",
             Phrase.INCOMING_VIDEO to "Video call from %s.",
             Phrase.ANSWERING to "Answering.",
-            Phrase.REJECTED to "Call rejected.",
             Phrase.CALL_ENDED to "Call ended.",
             Phrase.FRONT_CAMERA to "Front camera.",
             Phrase.BACK_CAMERA to "Back camera.",
-            Phrase.CAMERA_ON_OFF to "Camera on or off.",
             Phrase.NO_CONTACTS to "No people found.",
             Phrase.NO_WHATSAPP to "WhatsApp is not working.",
-            Phrase.HELP_IDLE to "Press the top or bottom button to choose a person. Hold the top button for a video call. Hold the bottom button for a voice call. Press power to hear the time.",
-            Phrase.HELP_RINGING to "Press the top or bottom button to answer. Press power to reject.",
+            Phrase.HELP_IDLE to "Press the top button to choose a person. Press the bottom button to call. Press power to hear the time.",
+            Phrase.HELP_RINGING to "Press the top or bottom button to answer.",
             Phrase.HELP_CALL to "Press the top button to change the camera. Hold the bottom button, or press power, to end the call.",
             Phrase.IN_CALL_WITH to "Talking with %s.",
             Phrase.UNKNOWN_CALLER to "someone",
@@ -56,6 +54,8 @@ object Phrases {
             Phrase.AFTERNOON to "in the afternoon",
             Phrase.EVENING to "in the evening",
             Phrase.NIGHT to "at night",
+            Phrase.TOUCH_LOCKED to "Touch screen locked.",
+            Phrase.TOUCH_UNLOCKED to "Touch screen unlocked.",
         ),
         "te" to mapOf(
             Phrase.READY to "ఫోన్ సిద్ధంగా ఉంది.",
@@ -64,15 +64,13 @@ object Phrases {
             Phrase.INCOMING to "%s నుండి వాయిస్ కాల్ వస్తోంది.",
             Phrase.INCOMING_VIDEO to "%s నుండి వీడియో కాల్ వస్తోంది.",
             Phrase.ANSWERING to "కాల్ ఎత్తుతున్నాం.",
-            Phrase.REJECTED to "కాల్ కట్ చేశాం.",
             Phrase.CALL_ENDED to "కాల్ అయిపోయింది.",
             Phrase.FRONT_CAMERA to "ముందు కెమెరా.",
             Phrase.BACK_CAMERA to "వెనుక కెమెరా.",
-            Phrase.CAMERA_ON_OFF to "కెమెరా ఆన్ లేదా ఆఫ్.",
             Phrase.NO_CONTACTS to "ఎవరూ దొరకలేదు.",
             Phrase.NO_WHATSAPP to "వాట్సాప్ పని చేయడం లేదు.",
-            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన లేదా కింద బటన్ నొక్కండి. వీడియో కాల్ కోసం పైన బటన్ నొక్కి పట్టుకోండి. మామూలు కాల్ కోసం కింద బటన్ నొక్కి పట్టుకోండి. సమయం వినడానికి పవర్ బటన్ నొక్కండి.",
-            Phrase.HELP_RINGING to "ఎత్తడానికి పైన లేదా కింద బటన్ నొక్కండి. కట్ చేయడానికి పవర్ బటన్ నొక్కండి.",
+            Phrase.HELP_IDLE to "మనిషిని ఎంచుకోవడానికి పైన బటన్ నొక్కండి. కాల్ చేయడానికి కింద బటన్ నొక్కండి. సమయం వినడానికి పవర్ బటన్ నొక్కండి.",
+            Phrase.HELP_RINGING to "ఎత్తడానికి పైన లేదా కింద బటన్ నొక్కండి.",
             Phrase.HELP_CALL to "కెమెరా మార్చడానికి పైన బటన్ నొక్కండి. కాల్ కట్ చేయడానికి కింద బటన్ నొక్కి పట్టుకోండి, లేదా పవర్ బటన్ నొక్కండి.",
             Phrase.IN_CALL_WITH to "%s తో మాట్లాడుతున్నారు.",
             Phrase.UNKNOWN_CALLER to "ఎవరో",
@@ -83,6 +81,8 @@ object Phrases {
             Phrase.AFTERNOON to "మధ్యాహ్నం",
             Phrase.EVENING to "సాయంత్రం",
             Phrase.NIGHT to "రాత్రి",
+            Phrase.TOUCH_LOCKED to "టచ్ స్క్రీన్ లాక్ చేశాం.",
+            Phrase.TOUCH_UNLOCKED to "టచ్ స్క్రీన్ తెరిచాం.",
         ),
     )
 }
