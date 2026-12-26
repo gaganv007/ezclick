@@ -29,10 +29,6 @@ class WhatsAppScreen(
         listOf("accept_incoming_call", "answer_call", "accept_call", "call_accept"),
         Regex("^(answer|accept|swipe up to accept|answer call|accept call)$", RegexOption.IGNORE_CASE),
     )
-    private val decline = Target(
-        listOf("decline_incoming_call", "decline_call", "reject_call"),
-        Regex("^(decline|reject|decline call)$", RegexOption.IGNORE_CASE),
-    )
     private val endCall = Target(
         listOf("end_call_button", "end_call_btn", "footer_end_call", "end_call", "hangup"),
         Regex("^(end call|end|hang up|leave call|leave)$", RegexOption.IGNORE_CASE),
@@ -65,8 +61,6 @@ class WhatsAppScreen(
         val (w, h) = screenSize()
         return swipe(w / 2f, h * 0.86f, w / 2f, h * 0.35f, 350)
     }
-
-    fun decline(): Boolean = clickTarget(decline) || clickTarget(endCall)
 
     fun endCall(done: (Boolean) -> Unit) = clickWithReveal(endCall, done)
 
@@ -195,7 +189,7 @@ class WhatsAppScreen(
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
             .build()
-        return service.dispatchGesture(gesture, null, null)
+        return dispatch(gesture)
     }
 
     private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long): Boolean {
@@ -206,6 +200,16 @@ class WhatsAppScreen(
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, durationMs))
             .build()
+        return dispatch(gesture)
+    }
+
+    /** Sends a tap or swipe. If the touch lock is on, lifts it for a moment so our own tap gets through. */
+    private fun dispatch(gesture: GestureDescription): Boolean {
+        val shield = ButtonService.instance?.shield
+        if (shield != null && shield.letGestureThrough()) {
+            handler.postDelayed({ service.dispatchGesture(gesture, null, null) }, 200)
+            return true
+        }
         return service.dispatchGesture(gesture, null, null)
     }
 
