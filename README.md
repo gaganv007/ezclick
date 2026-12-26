@@ -14,7 +14,8 @@ No SIM card is needed. Everything goes through WhatsApp over Wi-Fi.
 | When | Button | What happens |
 |---|---|---|
 | No call | Top | Next person (the phone says the name). After the last comes the first |
-| No call | Bottom | **Voice call** that person |
+| No call | Bottom | Asks "Should I call (name)?" |
+| No call | Bottom again within 10 seconds | **Voice call** that person |
 | No call | Power | **Say the time** |
 | Call ringing | Top or bottom | **Answer** (voice or video) |
 | Call ringing | Power | Nothing. Calls cannot be rejected |
