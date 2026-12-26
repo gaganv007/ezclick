@@ -18,7 +18,8 @@ import android.util.Log
 
 /**
  * Runs all the time in the background:
- *  - keeps every volume at maximum,
+ *  - keeps every volume at maximum while the phone is in EzClick mode (see [PhoneMode]),
+ *  - keeps calls on the loudspeaker,
  *  - keeps the screen awake (the volume buttons only reach apps while the screen is on),
  *  - treats a power-button press during a call as "end call", then wakes the screen again,
  *  - double-checks whether a call is going on.
@@ -114,8 +115,11 @@ class GuardianService : Service() {
     }
 
     private fun tick() {
-        Brain.volume.maxAll()
+        Brain.keepVolume()
         CallMonitor.poll()
+        Brain.keepSpeakerOn()
+        // The touch lock only applies in EzClick mode, which may just have changed.
+        ButtonService.instance?.shield?.update()
         if (Brain.prefs.keepScreenOn && screenLock?.isHeld != true) holdScreenOn()
         if (!Brain.prefs.keepScreenOn && screenLock?.isHeld == true) screenLock?.release()
     }
