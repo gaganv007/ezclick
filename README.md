@@ -32,7 +32,8 @@ phone keeps saying who is calling and whether it is a voice or video call, with 
 In EzClick mode all volumes are forced to maximum all the time. The loudspeaker is on in every
 call, voice or video.
 
-The screen only shows "EzClick". Everything else is spoken.
+The screen only shows a big 12-hour clock, sideways and full screen. Everything else is spoken.
+Swipe from the edge to see the back and home buttons.
 
 ### Using the phone normally
 
