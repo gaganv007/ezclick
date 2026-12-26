@@ -27,8 +27,21 @@ The touch screen lock is off until someone turns it on, and stays as set after a
 it is on, touching the screen does nothing, also inside WhatsApp. The buttons keep working.
 
 Every press beeps, so he knows it was felt. While a call rings, the ringtone is muted and the
-phone keeps saying who is calling and whether it is a voice or video call, with a 2-second pause. All volumes are forced to maximum all the time, and the loudspeaker is
-turned on in every call.
+phone keeps saying who is calling and whether it is a voice or video call, with a 2-second pause.
+In EzClick mode all volumes are forced to maximum all the time. The loudspeaker is on in every
+call, voice or video.
+
+The screen only shows "EzClick". Everything else is spoken.
+
+### Using the phone normally
+
+Make Motorola's launcher the home app (Settings > Apps > Default apps > Home app, or the button on
+EzClick's setup screen). The volume buttons then change the volume as on any phone. WhatsApp calls
+still use full volume and the loudspeaker, and the old volume comes back afterwards. Opening
+EzClick, or making it the home app again, puts every volume back to maximum.
+
+After a restart EzClick always opens. If Motorola is still the home app, pressing Home leaves
+EzClick again, so make EzClick the home app before giving the phone back.
 
 ## How it works
 
@@ -37,7 +50,7 @@ turned on in every call.
   WhatsApp's call screen (switch camera, speaker, end call).
 * `CallNotificationListener` reads WhatsApp's call notification. Its Answer, Decline and
   Hang up buttons are pressed directly, so the screen does not need to be touched.
-* `GuardianService` runs forever. It keeps volume at max, keeps the screen awake (Android
+* `GuardianService` runs forever. It keeps volume at max in EzClick mode, keeps the screen awake (Android
   only sends volume buttons to apps while the screen is on), and treats a power press during
   a call as "end call", then wakes the screen again.
 * `WhatsAppCaller` starts calls the same way the Contacts app does, using WhatsApp's own
