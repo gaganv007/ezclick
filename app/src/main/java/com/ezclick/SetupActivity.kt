@@ -87,6 +87,9 @@ class SetupActivity : Activity() {
         column.addView(check("Keep screen on all the time (needed for buttons)", Brain.prefs.keepScreenOn) {
             Brain.prefs.keepScreenOn = it
         })
+        column.addView(check("Lock the touch screen (hold both volume buttons 3 seconds to change)", Brain.prefs.touchLock) {
+            Brain.setTouchLock(it)
+        })
         column.addView(check("Slow voice", Brain.prefs.speechRate < 0.95f) {
             Brain.prefs.speechRate = if (it) 0.85f else 1.0f
             Brain.speaker.setRate(Brain.prefs.speechRate)
@@ -99,8 +102,8 @@ class SetupActivity : Activity() {
         })
         column.addView(button("Say the button help") { Brain.say(Phrase.HELP_IDLE) })
         column.addView(button("Say the time") { Brain.sayTime() })
-        column.addView(button("Video call the chosen person (${Brain.currentContact()?.name ?: "nobody"})") {
-            Brain.startCall(video = true)
+        column.addView(button("Voice call the chosen person (${Brain.currentContact()?.name ?: "nobody"})") {
+            Brain.startCall(video = false)
         })
 
         column.addView(header("5. Full phone lock (kiosk)"))
