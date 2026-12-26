@@ -3,6 +3,7 @@ package com.ezclick
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.graphics.PixelFormat
+import android.os.Build
 import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
@@ -34,7 +35,13 @@ class TouchShield(
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT,
-    )
+    ).apply {
+        // Cover the status bar, the camera cut-out and the navigation buttons too.
+        if (Build.VERSION.SDK_INT >= 30) {
+            fitInsetsTypes = 0
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        }
+    }
 
     val isShowing: Boolean
         get() = view != null
@@ -56,6 +63,13 @@ class TouchShield(
         handler.removeCallbacks(updater)
         handler.postDelayed(updater, ms + 100)
         return wasShowing
+    }
+
+    /** If the notification shade opens anyway while touch is locked, close it again. */
+    fun onSystemWindowOpened() {
+        if (Brain.prefs.touchLock && Build.VERSION.SDK_INT >= 31) {
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        }
     }
 
     fun remove() = hide()
