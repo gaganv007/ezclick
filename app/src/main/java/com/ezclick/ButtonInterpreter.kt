@@ -4,11 +4,12 @@ import android.os.Handler
 import android.view.KeyEvent
 
 /** What the user did with the volume buttons. */
-enum class ButtonAction { UP_SHORT, UP_LONG, DOWN_SHORT, DOWN_LONG, BOTH }
+enum class ButtonAction { UP_SHORT, UP_LONG, DOWN_SHORT, DOWN_LONG, BOTH, BOTH_LONG }
 
 /**
  * Turns raw volume-button presses into simple actions:
- * a short press, a long press (held for [LONG_PRESS_MS]) or both buttons together.
+ * a short press, a long press (held for [LONG_PRESS_MS]), both buttons together,
+ * or both buttons held together for [BOTH_LONG_MS].
  */
 class ButtonInterpreter(
     private val handler: Handler,
@@ -34,6 +35,10 @@ class ButtonInterpreter(
         }
     }
 
+    private val bothLong = Runnable {
+        if (upHeld && downHeld) onAction(ButtonAction.BOTH_LONG)
+    }
+
     /** Returns true when the key was a volume key, so the normal volume change is blocked. */
     fun onKey(event: KeyEvent): Boolean {
         val code = event.keyCode
@@ -56,6 +61,7 @@ class ButtonInterpreter(
                         handler.removeCallbacks(upLong)
                         handler.removeCallbacks(downLong)
                         onAction(ButtonAction.BOTH)
+                        handler.postDelayed(bothLong, BOTH_LONG_MS)
                     }
                 } else if (!comboFired) {
                     handler.postDelayed(if (isUp) upLong else downLong, LONG_PRESS_MS)
@@ -63,6 +69,7 @@ class ButtonInterpreter(
             }
 
             KeyEvent.ACTION_UP -> {
+                handler.removeCallbacks(bothLong)
                 if (isUp) {
                     if (!upHeld) return true
                     upHeld = false
@@ -82,5 +89,6 @@ class ButtonInterpreter(
 
     companion object {
         const val LONG_PRESS_MS = 800L
+        const val BOTH_LONG_MS = 3000L
     }
 }
